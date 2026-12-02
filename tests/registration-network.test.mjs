@@ -38,3 +38,10 @@ test('Leaving the registration cancels the retry',async t=>{
  await new Promise(resolve=>setImmediate(resolve));controller.abort();await result;
  assert.equal(fetch.mock.callCount(),1);
 });
+
+test('Registration submit supports a signal without throwIfAborted',async t=>{
+ const signal=new AbortController().signal;
+ Object.defineProperty(signal,'throwIfAborted',{value:undefined});
+ t.mock.method(globalThis,'fetch',async()=>Response.json({status:'pending'}));
+ assert.deepEqual(await submitRegistration(body,signal),{status:'pending'});
+});

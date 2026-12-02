@@ -26,3 +26,25 @@ test('Unmount cancellation prevents departure and completion, reduced motion ski
  assert.deepEqual(phases,['packing']);
  assert.deepEqual(await registrationDelivery(async()=>({status:'approved'}),()=>{},new AbortController().signal,true),{status:'approved'});
 });
+
+test('Older browsers without AbortSignal.any or throwIfAborted still send and cancel safely',async()=>{
+ const any=Object.getOwnPropertyDescriptor(AbortSignal,'any');
+ const check=Object.getOwnPropertyDescriptor(AbortSignal.prototype,'throwIfAborted');
+ Object.defineProperty(AbortSignal,'any',{value:undefined,configurable:true});
+ Object.defineProperty(AbortSignal.prototype,'throwIfAborted',{value:undefined,configurable:true});
+ try{
+  const phases=[];
+  assert.deepEqual(await registrationDelivery(async()=>({status:'pending'}),p=>phases.push(p),new AbortController().signal,true),{status:'pending'});
+  assert.deepEqual(phases,['packing','waiting','closing','sending']);
+  const controller=new AbortController(),cancelled=[];
+  const pending=registrationDelivery(()=>new Promise(()=>{}),p=>cancelled.push(p),controller.signal,false);
+  controller.abort();await assert.rejects(pending,{name:'AbortError'});
+  assert.deepEqual(cancelled,['packing']);
+  let sent=false;
+  await assert.rejects(registrationDelivery(async()=>{sent=true;},()=>{},controller.signal,true),{name:'AbortError'});
+  assert.equal(sent,false);
+ }finally{
+  Object.defineProperty(AbortSignal,'any',any);
+  Object.defineProperty(AbortSignal.prototype,'throwIfAborted',check);
+ }
+});

@@ -11,7 +11,7 @@ type RegistrationRequest = {requestId: string; values: Record<string, unknown>};
 // was lost, rather than creating a second registration.
 export async function submitRegistration(body: RegistrationRequest, signal: AbortSignal): Promise<RegistrationResult> {
   for (let attempt = 0; ; attempt++) {
-    signal.throwIfAborted();
+    if (signal.aborted) throw signal.reason ?? new DOMException('Aborted', 'AbortError');
     try {
       return await api<RegistrationResult>('/registrations/auto', 'POST', body, signal);
     } catch (error) {
