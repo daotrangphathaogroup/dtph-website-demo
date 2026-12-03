@@ -9,7 +9,7 @@ import {
   PageHeader,
 } from "./components/ui/primitives";
 
-import Dialog from "./components/ui/Dialog";
+import DuplicateReviewDialog from "./features/members/DuplicateReviewDialog";
 import { Button } from "./components/ui/primitives";
 import { findRegistrationMatches } from "./lib/registration-matches";
 import PendingRegistrations from "./features/members/PendingRegistrations";
@@ -110,7 +110,7 @@ export default function App({
     return findRegistrationMatches(waiting, [...data.store.members, ...waiting]);
   }, [data.pendingRegistrations, data.store.members]);
   function requestApproval(member: Member) {
-    if (registrationMatches.get(member.id)?.length) setReviewingDuplicate(member);
+    if (registrationMatches.get(member.id)?.length) {setDetail(null);setReviewingDuplicate(member);}
     else void approve(member);
   }
 
@@ -169,6 +169,13 @@ export default function App({
       pending.current.delete(key);
       markSaving(key, false);
     }
+  }
+  async function discardDuplicate(current: Member,candidate: Member,discard: 'candidate'|'pending') {
+    const result=await api<{discardedId:string}>(`/registrations/${current.id}/resolve-duplicate`,'POST',{candidateId:candidate.id,discard});
+    invalidate();
+    setData(d=>({...d,pendingRegistrations:d.pendingRegistrations?.filter(m=>m.id!==result.discardedId),store:{...d.store,members:d.store.members.filter(m=>m.id!==result.discardedId)}}));
+    if(detail?.id===result.discardedId)setDetail(null);
+    if(result.discardedId===current.id)setReviewingDuplicate(null);
   }
   async function saveProfile(profileData: ProfileValues) {
     if (!detail) return;
@@ -320,6 +327,7 @@ export default function App({
                   onView={(m) => openProfile(m, false)}
                   onApprove={requestApproval}
                   registrationMatches={registrationMatches}
+                  onCompare={m=>{setDetail(null);setReviewingDuplicate(m);}}
                   onRejectRequest={setRejecting}
                   onReject={(m) => void reject(m)}
                   onRefresh={() => void refreshWithNotice()}
@@ -346,30 +354,11 @@ export default function App({
         />
       )}
       {staff && reviewingDuplicate && (
-        <Dialog title="Kiểm tra hồ sơ có thể trùng" description={reviewingDuplicate.name} onClose={() => setReviewingDuplicate(null)}>
-          <ul className="review-matches">
-            {(registrationMatches.get(reviewingDuplicate.id) ?? []).map(({member, reason}) => (
-              <li key={member.id}>
-                <div>
-                  <strong>{member.name}</strong>
-                  <small>{groupLabels[member.group]} · {member.id} · {member.registrationStatus === "pending" ? "Chờ duyệt" : "Đã duyệt"}</small>
-                  <small>{reason}</small>
-                </div>
-                <Button variant="secondary" onClick={() => {
-                  setReviewingDuplicate(null);
-                  openProfile(member, false);
-                }}>Xem hồ sơ</Button>
-              </li>
-            ))}
-          </ul>
-          <footer className="form-actions">
-            <Button variant="secondary" onClick={() => setReviewingDuplicate(null)}>Quay lại</Button>
-            <Button onClick={() => {
-              setReviewingDuplicate(null);
-              void approve(reviewingDuplicate);
-            }}>Vẫn duyệt</Button>
-          </footer>
-        </Dialog>
+        <DuplicateReviewDialog key={reviewingDuplicate.id} current={reviewingDuplicate} matches={registrationMatches.get(reviewingDuplicate.id)??[]} schemas={schemas} canEdit={!!admin}
+          onClose={()=>setReviewingDuplicate(null)}
+          onDiscard={(candidate,discard)=>discardDuplicate(reviewingDuplicate,candidate,discard)}
+          onApprove={()=>{setReviewingDuplicate(null);void approve(reviewingDuplicate);}}
+        />
       )}
     </WorkspaceShell>
   );

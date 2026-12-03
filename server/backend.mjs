@@ -1,4 +1,5 @@
 import express from 'express';
+import {findRegistrationMatches} from '../src/lib/registration-matches.ts';
 import {recognitionTags,selectedRecognitionTags} from '../src/lib/recognition-tags.ts';
 import {DEV_ACCOUNT} from './dev-account.mjs';
 import {defaultSchemas,isProfileFieldAvailable,normalizeRegistrationSchema} from '../src/lib/registration.ts';
@@ -136,6 +137,23 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
   const existing=(await db.query('SELECT r.fingerprint,m.registration_status FROM registration_submissions r JOIN members m ON m.id=r.member_id WHERE r.request_id=$1',[requestId])).rows[0];if(existing){if(existing.fingerprint!==fingerprint)fail(409,'Yêu cầu đăng ký đã được sử dụng.');return res.json({ok:true,status:existing.registration_status});}
   data.avatar=await avatar(data.avatar??'','');
   await db.transaction(async tx=>{await memberLinks(data,tx);const inserted=(await tx.query(`INSERT INTO members(name,phone,address,\"group\",avatar,profile_data,profile_version,registration_status,submitted_by,approved_by,approved_at,birthday,area,joined) VALUES ($1,$2,$3,$4,$5,$6::jsonb,$7,$8,$9,$10,CASE WHEN $8='approved' THEN now() ELSE NULL END,$11,$3,$12) RETURNING id`,[data.name??'',data.phone??'',data.address??'',schema.group,data.avatar,JSON.stringify(data),schema.version,status,actor?.id??null,actor?.id??null,data.birthday||null,new Date(now()).toLocaleDateString('en-CA',{timeZone:'Asia/Ho_Chi_Minh'})])).rows[0];await tx.query('INSERT INTO registration_submissions VALUES ($1,$2,$3)',[requestId,fingerprint,inserted.id]);await tx.query("INSERT INTO audit_log(actor,action,target) VALUES ($1,$2,$3)",[actor?.id??null,status==='pending'?'registration_pending':'staff_registration',inserted.id]);});res.status(201).json({ok:true,status});
+ });
+ route('post','/api/registrations/:id/resolve-duplicate',async(req,res)=>{
+  const actor=await session(req);requireAdmin(actor);
+  const {candidateId,discard}=req.body??{};
+  if(typeof candidateId!=='string'||candidateId.length>100||candidateId===req.params.id||!['candidate','pending'].includes(discard))fail(400,'Lựa chọn đối chiếu không hợp lệ.');
+  const discardedId=await db.transaction(async tx=>{
+   const rows=(await tx.query('SELECT * FROM members WHERE id=$1 OR id=$2 ORDER BY id FOR UPDATE',[req.params.id,candidateId])).rows;
+   const current=rows.find(m=>m.id===req.params.id),candidate=rows.find(m=>m.id===candidateId);
+   if(!current||!candidate)fail(404,'Không tìm thấy hồ sơ đối chiếu.');
+   if(current.registration_status!=='pending'||!['pending','approved'].includes(candidate.registration_status))fail(409,'Hồ sơ đã được xử lý. Vui lòng tải lại danh sách.');
+   if(!findRegistrationMatches([profile(current)],[profile(candidate)]).get(current.id)?.length)fail(409,'Hai hồ sơ không còn khớp thông tin để xử lý trùng.');
+   const removed=discard==='pending'?current:candidate;
+   await tx.query("UPDATE members SET registration_status='rejected' WHERE id=$1",[removed.id]);
+   await tx.query("INSERT INTO audit_log(actor,action,target) VALUES ($1,'registration_duplicate_discard',$2)",[actor.id,removed.id]);
+   return removed.id;
+  });
+  res.json({ok:true,discardedId});
  });
  route('post','/api/registrations/:id/approve',async(req,res)=>{const actor=await session(req);requireAdmin(actor);const row=await db.transaction(async tx=>{const old=(await tx.query('SELECT * FROM members WHERE id=$1 FOR UPDATE',[req.params.id])).rows[0];if(!old)fail(404,'Không tìm thấy hồ sơ đăng ký.');if(old.registration_status==='approved')return old;if(old.registration_status!=='pending')fail(409,'Hồ sơ đã được từ chối.');const approved=(await tx.query("UPDATE members SET registration_status='approved',approved_at=now(),approved_by=$2 WHERE id=$1 RETURNING *",[old.id,actor.id])).rows[0];await tx.query("INSERT INTO audit_log(actor,action,target) VALUES ($1,'registration_approve',$2)",[actor.id,old.id]);return approved;});res.json({ok:true,member:await serialize(row)});});
  route('post','/api/registrations/:id/reject',async(req,res)=>{const actor=await session(req);requireAdmin(actor);const row=await db.transaction(async tx=>{const old=(await tx.query('SELECT * FROM members WHERE id=$1 FOR UPDATE',[req.params.id])).rows[0];if(!old)fail(404,'Không tìm thấy hồ sơ đăng ký.');if(old.registration_status==='rejected')return old;if(old.registration_status!=='pending')fail(409,'Hồ sơ đã được duyệt.');const rejected=(await tx.query("UPDATE members SET registration_status='rejected' WHERE id=$1 RETURNING *",[old.id])).rows[0];await tx.query("INSERT INTO audit_log(actor,action,target) VALUES ($1,'registration_reject',$2)",[actor.id,old.id]);return rejected;});res.json({ok:true,member:await serialize(row)});});

@@ -16,6 +16,7 @@ type Props = {
   saving: Set<string>;
   rejecting: Member | null;
   onView: (member: Member) => void;
+  onCompare?: (member: Member) => void;
   onApprove: (member: Member) => void;
   onRejectRequest: (member: Member | null) => void;
   onReject: (member: Member) => void;
@@ -28,6 +29,7 @@ export default function PendingRegistrations({
   saving,
   rejecting,
   onView,
+  onCompare,
   onApprove,
   onRejectRequest,
   onReject,
@@ -91,7 +93,8 @@ export default function PendingRegistrations({
                   {!!registrationMatches?.get(m.id)?.length && (
                     <small className="review-match-label">
                       <AlertTriangle size={13} aria-hidden="true" />
-                      Có thể trùng hồ sơ
+                      Có thể trùng hồ sơ ({registrationMatches?.get(m.id)?.length})
+                      {onCompare && <button type="button" className="review-compare-link" disabled={saving.has("review:" + m.id)} onClick={() => onCompare(m)}>Đối chiếu</button>}
                     </small>
                   )}
                 </td>
