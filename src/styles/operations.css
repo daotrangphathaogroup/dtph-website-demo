@@ -201,23 +201,62 @@
 .ops-queue-track i {background-image: linear-gradient(90deg, #ffffff33, transparent); box-shadow: inset 0 1px #ffffff55;}
 
 .review-compare-link {border: 0; background: none; color: var(--accent); padding: 2px 6px; text-decoration: underline; text-underline-offset: 3px; font: inherit; cursor: pointer;}
-.duplicate-review-dialog {width: min(980px, calc(100vw - 32px)); max-width: 980px;}
-.duplicate-candidates {display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px;}
-.duplicate-candidates button {border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; background: var(--surface); color: var(--text); font: inherit; cursor: pointer;}
-.duplicate-candidates button[aria-pressed="true"] {border-color: var(--accent); background: color-mix(in srgb, var(--accent) 7%, var(--surface));}
-.duplicate-candidates small {color: var(--text-secondary); margin-left: 6px;}
-.duplicate-reason {font-size: 13px; color: var(--text-secondary); margin: 0 0 14px;}
-.duplicate-comparison {max-height: 52vh; overflow: auto; border: 1px solid var(--line); border-radius: 12px;}
-.duplicate-comparison table {width: 100%; border-collapse: separate; border-spacing: 0; table-layout: fixed; font-size: 13px;}
-.duplicate-comparison th, .duplicate-comparison td {padding: 10px 14px; text-align: left; vertical-align: top; overflow-wrap: anywhere; border-bottom: 1px solid var(--line);}
-.duplicate-comparison th+th, .duplicate-comparison td {border-left: 1px solid var(--line);}
-.duplicate-comparison thead th {position: sticky; top: 0; z-index: 1; background: var(--surface);}
-.duplicate-comparison th:first-child {width: 25%; color: var(--text-secondary); font-weight: 500;}
-.duplicate-comparison tr[data-different] td {background: color-mix(in srgb, var(--accent) 6%, var(--surface));}
-.duplicate-person {display: flex; gap: 10px; align-items: center; margin-top: 12px;}
-.duplicate-person img {border-radius: 6px; object-fit: cover; flex-shrink: 0;}
-.duplicate-person small {display: block; margin-top: 3px; color: var(--text-secondary); font-weight: 400;}
-.duplicate-initials {display: grid; place-items: center; width: 42px; height: 56px; flex-shrink: 0; border-radius: 6px; background: var(--surface-muted, #f1f5f9); color: var(--accent);}
-.duplicate-resolution {padding: 14px; border: 1px solid var(--line); border-radius: 10px; margin-top: 16px;}
-.duplicate-resolution p {font-size: 13px; margin: 0 0 10px; color: var(--text-secondary);}
-@media(max-width: 600px) {.duplicate-review-dialog {width: calc(100vw - 16px);} .duplicate-comparison th,.duplicate-comparison td {padding: 8px;} .duplicate-person {display: block;} .duplicate-person img,.duplicate-initials {margin-bottom: 8px;} .duplicate-person .badge {white-space: normal;} .duplicate-comparison .badge {white-space: normal;}}
+.duplicate-review-dialog {width: min(980px, calc(100vw - 40px)); max-width: 980px; height: min(780px, calc(100dvh - 48px)); color: #263241; border: 1px solid #dde3eb; border-radius: 18px; box-shadow: 0 24px 80px #162b492b; overflow: hidden;}
+.duplicate-review-dialog[open] {display: flex; flex-direction: column;}
+.duplicate-review-dialog .dialog-header {flex-shrink: 0; padding: 18px 24px; background: #fff; border-bottom-color: #e5eaf0;}
+.duplicate-review-dialog .dialog-header h2 {font-size: 18px; font-weight: 650; letter-spacing: -.35px;}
+.duplicate-review-dialog .dialog-body {display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; padding: 0; background: #fff;}
+.duplicate-scroll {flex: 1; min-height: 0; overflow: auto; overscroll-behavior: contain; padding: 16px 10px; background: #f3f5f8; scrollbar-width: thin; scrollbar-color: #c5ceda transparent;}
+.duplicate-profiles {width: 100%; border-collapse: separate; border-spacing: 10px 0; table-layout: fixed; font-size: 14px; line-height: 1.5;}
+.duplicate-profiles th,.duplicate-profiles td {width: 50%; padding: 12px 18px; background: #fff; border-inline: 1px solid #e2e7ef; text-align: left; vertical-align: top; overflow-wrap: anywhere; white-space: normal; border-bottom: 1px solid #e9edf2;}
+.duplicate-profiles th {position: static; padding: 14px 18px 18px; border-top: 1px solid #e2e7ef; border-radius: 12px 12px 0 0; font-weight: 400;}
+.duplicate-profiles tbody tr:last-child td {border-radius: 0 0 12px 12px;}
+.duplicate-profile-control {display: flex; align-items: flex-start; min-height: 68px;}
+.duplicate-column-label {display: block; font-size: 12px; font-weight: 600; color: #536176;}
+.duplicate-selector {display: block; width: 100%; margin: 0; font-size: 13px; color: #57606a; font-weight: 600;}
+.duplicate-selector select {display: block; width: 100%; min-height: 36px; margin: 6px 0 0; border: 1px solid #dbe2eb; border-radius: 7px; background-color: #fafbfd; font-size: 12px;}
+.duplicate-person {display: flex; gap: 12px; align-items: center; margin-top: 2px;}
+.duplicate-person img {width: 48px; height: 64px; border: 1px solid #e2e7ef; border-radius: 8px; object-fit: cover; flex-shrink: 0;}
+.duplicate-person strong {display: block; color: #202d40; font-size: 17px; line-height: 1.4; letter-spacing: -.25px; font-weight: 700;}
+.duplicate-person small {display: block; margin-top: 4px; color: #66748a; font-size: 11px; line-height: 1.65; font-weight: 400;}
+.duplicate-record-code {display: block; color: #536176; font-variant-numeric: tabular-nums;}
+.duplicate-avatar-empty {display: grid; place-items: center; width: 48px; height: 64px; flex-shrink: 0; border: 1px solid #e2e7ef; border-radius: 8px; background: #f5f7fa; color: #8b99ac;}
+.duplicate-field-label {display: block; color: #687382; font-size: 12px; margin-bottom: 5px;}
+.duplicate-field-value {display: block; color: #253247; font-weight: 500; line-height: 1.6;}
+.duplicate-profiles tr[data-different] td {background: #fff9e9;}
+.duplicate-profiles tr[data-different] .duplicate-field-label {color: #796847;}
+.duplicate-profiles tr[data-different] .duplicate-field-value {color: #5d4927; font-weight: 600;}
+.duplicate-profiles td[data-empty] .duplicate-field-value {color: #788392; font-size: 13px; font-weight: 400;}
+.duplicate-actions {display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px 20px; flex-shrink: 0; border-top: 1px solid #dfe5ed; background: #fff; box-shadow: none;}
+.duplicate-actions .button {justify-self: center; justify-content: center; width: fit-content; min-width: 190px; max-width: 100%; margin: 0; min-height: 44px; padding: 9px 14px; gap: 8px; border: 1px solid #d6dce4; border-radius: 7px; background: #fff; color: #ad2c3f; box-shadow: none; font-size: 13px; font-weight: 500; white-space: normal; transition: background-color 150ms ease, border-color 150ms ease;}
+.duplicate-actions .button svg {flex-shrink: 0; width: 16px; height: 16px; padding: 0; background: transparent; stroke-width: 1.8;}
+.duplicate-actions .button:hover:not(:disabled) {background: #fff5f6; border-color: #d99aa5; color: #942437; box-shadow: none;}
+.duplicate-actions .button:active:not(:disabled) {background: #fce9ed;}
+.duplicate-profiles th[data-discarding="true"] {background: #fff0f1;}
+.duplicate-profiles th[data-discarding="false"] {background: #eff9f1;}
+.duplicate-action-preview {display: flex; align-items: center; gap: 5px; width: fit-content; padding: 4px 7px; margin-top: 10px; border-radius: 4px; background: #d9efdf; color: #176b3b; font-size: 12px; font-weight: 600;}
+.duplicate-profiles th[data-discarding="true"] .duplicate-action-preview {background: #fbd8dc; color: #a11e2e;}
+.duplicate-confirm {flex-shrink: 0; padding: 14px 20px; border-top: 2px solid #bd293b; background: #fff5f5;}
+.duplicate-confirm>strong {font-size: 14px; color: #24292f;}
+.duplicate-confirm>p {font-size: 12px; line-height: 1.5; color: #57606a; margin: 6px 0 12px;}
+.duplicate-confirm .form-actions {padding: 0;}
+.duplicate-no-match {padding: 20px; font-size: 14px;}
+.duplicate-error {flex-shrink: 0; margin: 0; padding: 8px 20px;}
+@media(max-width: 600px) {
+ .duplicate-review-dialog {width: calc(100vw - 16px); max-width: calc(100vw - 16px); height: calc(100dvh - 16px); max-height: calc(100dvh - 16px); border-radius: 10px;}
+ .duplicate-review-dialog .dialog-header {padding: 12px;}
+ .duplicate-scroll {padding: 10px 0;}
+ .duplicate-profiles {border-spacing: 8px 0;}
+ .duplicate-profiles th,.duplicate-profiles td {padding: 12px 10px; font-size: 13px;}
+ .duplicate-profiles th {border-radius: 9px 9px 0 0;}
+ .duplicate-profile-control {min-height: 67px;}
+ .duplicate-selector,.duplicate-selector select {font-size: 12px;}
+ .duplicate-person {display: block;}
+ .duplicate-person img,.duplicate-avatar-empty {width: 36px; height: 48px; margin-bottom: 10px; border-radius: 6px;}
+ .duplicate-person strong {font-size: 15px;}
+ .duplicate-person small {font-size: 11px;}
+ .duplicate-actions {gap: 8px; padding: 10px 8px;}
+ .duplicate-actions .button {width: 100%; min-width: 0; margin: 0; padding: 8px; gap: 6px; min-height: 44px; font-size: 12px;}
+ .duplicate-actions .button svg {width: 16px; height: 16px; padding: 0;}
+ .duplicate-confirm {padding: 12px;}
+}

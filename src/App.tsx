@@ -357,7 +357,6 @@ export default function App({
         <DuplicateReviewDialog key={reviewingDuplicate.id} current={reviewingDuplicate} matches={registrationMatches.get(reviewingDuplicate.id)??[]} schemas={schemas} canEdit={!!admin}
           onClose={()=>setReviewingDuplicate(null)}
           onDiscard={(candidate,discard)=>discardDuplicate(reviewingDuplicate,candidate,discard)}
-          onApprove={()=>{setReviewingDuplicate(null);void approve(reviewingDuplicate);}}
         />
       )}
     </WorkspaceShell>
