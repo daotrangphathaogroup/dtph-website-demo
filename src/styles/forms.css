@@ -879,3 +879,14 @@
 .date-separator {flex-shrink: 0; padding-inline: 4px; color: var(--muted); font-size: 16px; user-select: none;}
 .typed-date-control input {min-width: 0; min-height: 42px; padding: 8px 2px; border: 0; border-radius: 0; background: transparent; text-align: center; font-size: 16px; font-variant-numeric: tabular-nums; outline: none !important;}
 .typed-date-control input::placeholder {color: var(--text-subtle); font-size: 13px;}
+
+.profile-dialog .profile-delete-action {margin-right: auto; background: #fff; color: var(--danger); border-color: var(--danger-line); box-shadow: none;}
+.profile-dialog .profile-delete-action:hover:not(:disabled) {background: var(--danger-soft); color: var(--danger);}
+.profile-delete-confirm {padding: 16px; margin-top: 18px; border: 1px solid var(--danger-line); border-radius: 10px; background: var(--danger-soft);}
+.profile-delete-confirm>strong {font-size: 14px;}
+.profile-delete-confirm>p {margin: 8px 0 14px; color: var(--text-secondary); font-size: 13px;}
+.profile-delete-confirm .form-actions {padding: 0;}
+
+.profile-edit-actions {flex-wrap: nowrap; gap: 8px;}
+.profile-edit-actions .button {min-width: 0; white-space: normal;}
+@media(max-width: 600px) {.profile-edit-actions .button {font-size: 12px; padding-inline: 8px;}}

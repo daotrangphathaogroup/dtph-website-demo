@@ -179,6 +179,7 @@ test("Pending review and member details preserve Admin actions and Manager view-
     assert.match(detail, /<dialog/);
     assert.match(detail, /<dl class="detail-grid"/);
     assert.equal(detail.includes("Chỉnh sửa thông tin"), canEdit);
+    assert.equal(detail.includes("Xóa hồ sơ"),canEdit);
     assert.equal(detail.includes("Duyệt đăng ký"), canEdit);
   }
 });
@@ -252,7 +253,7 @@ test('Every group profile shows all configured information including staff field
   const profileData=Object.fromEntries(schema.fields.map(f=>[f.key, f.key==='team'?2:f.key==='birthday'?'2000-03-04':f.key==='status'?['tinh-tan','hoa-dong']:`Thông tin ${f.key}`]));
   profileData.notes='Dòng một\nDòng hai';
   profileData.introducedBy='Người giới thiệu A';
-  profileData.caregiver='PH3';
+  profileData.caregiver='Huynh đệ chăm sóc B';
   const m={...member(1),group,profileData,references:{introducedBy:{id:'PH2',name:'Tên liên kết cũ'},caregiver:{id:'PH3',name:'Huynh đệ chăm sóc B'}}};
   const markup=render(h(MemberProfileDialog,{member:m,schema,editing:false,canEdit:false,approving:false,onClose:noop,onEdit:noop,onApprove:noop,onSave:async()=>{}}));
   assert.equal((markup.match(/<dt>/g)||[]).length,profileVisibleFields(schema).filter(f=>f.type!=='image'&&!['name','id'].includes(f.key)).length);

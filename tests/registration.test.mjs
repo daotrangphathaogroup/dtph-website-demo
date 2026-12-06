@@ -69,7 +69,7 @@ test('Workbook profiles: exact public fields, full staff data, image and linked 
    const edited=await call('/members/'+ids.children,'PATCH',{profileData:{schoolClass:'12',caregiver:ids.youth,occupation:'Học sinh',introducedBy:ids.youth,childrenStartYear:2020,position:'Học sinh'}},dev);
    assert.equal(edited.status,200);assert.equal(edited.body.member.profileData.schoolClass,'12');assert.equal(edited.body.member.profileData.childrenStartYear,2020);
    assert.equal((await call('/members/'+ids.children,'PATCH',{profileData:{youthStartYear:2021}},dev)).status,400);
-   assert.equal((await call('/members/'+ids.children,'PATCH',{profileData:{childrenStartYear:'01/01/2020'}},dev)).status,400);assert.equal(edited.body.member.references.caregiver.id,ids.youth);
+   assert.equal((await call('/members/'+ids.children,'PATCH',{profileData:{childrenStartYear:'01/01/2020'}},dev)).status,400);assert.equal(edited.body.member.references.caregiver,undefined);
    const kept=await call('/members/'+ids.children,'PATCH',{profileData:{nickname:'Bông'}},dev);
    assert.equal(kept.body.member.profileData.occupation,'Học sinh');assert.equal(kept.body.member.profileData.introducedBy,ids.youth);
    for(const value of ['1','12','Không']) assert.equal((await call('/registrations/children','POST',{values:validValues({schoolClass:value}),requestId:randomUUID()})).status,201);
@@ -122,15 +122,15 @@ test('Workbook profiles: exact public fields, full staff data, image and linked 
    assert.deepEqual(migrated.status,[]);assert.equal(migrated.legacyActivityStatus,'Nội dung cũ');assert.equal(migrated.notes,'Giữ nguyên');
 
   });
-  await t.test('Caregivers retain member links while referrals accept ordinary text',async()=>{
+  await t.test('Caregivers and referrals accept ordinary text while private selectors stay protected',async()=>{
    const data=validValues({name:'Đồng tên',dharmaName:'Thiện Tâm',introducedBy:ids.children});await call('/registrations/youth','POST',{values:data,requestId:randomUUID()},manager);await call('/registrations/congregation','POST',{values:validValues({name:'Đồng tên'}),requestId:randomUUID()},manager);
    const options=(await call('/member-options?q='+encodeURIComponent('Đồng tên'),'GET',undefined,manager)).body.results;assert.equal(options.length,2);assert.ok(options.some(p=>p.dharmaName==='Thiện Tâm'));assert.ok(options.some(p=>p.dharmaName===''));assert.notEqual(options[0].id,options[1].id);assert.deepEqual(Object.keys(options[0]).sort(),['avatar','dharmaName','group','id','name']);
    const pending=await call('/registrations/youth','POST',{values:validValues({name:'Pending identity'}),requestId:randomUUID()});assert.equal(pending.status,201);assert.deepEqual((await call('/member-options?q=Pending','GET',undefined,manager)).body.results,[]);
    const pendingId=(await db.query('SELECT id FROM members WHERE name=$1',['Pending identity'])).rows[0].id;
    for(const introducedBy of ['  Người giới thiệu ngoài hệ thống  ',pendingId]){const requestId=randomUUID();const referral=await call('/registrations/youth','POST',{values:validValues({introducedBy}),requestId},manager);assert.equal(referral.status,201);const stored=(await db.query('SELECT m.id,m.profile_data FROM members m JOIN registration_submissions r ON r.member_id=m.id WHERE r.request_id=$1',[requestId])).rows[0];assert.equal(stored.profile_data.introducedBy,introducedBy.trim());const member=(await call('/bootstrap','GET',undefined,manager)).body.store.members.find(m=>m.id===stored.id);assert.equal(member.references.introducedBy,undefined);}
    assert.equal((await call('/registrations/youth','POST',{values:validValues({introducedBy:'a'.repeat(201)}),requestId:randomUUID()})).status,400);
-   const result=await call('/members/'+ids.youth,'PATCH',{profileData:{caregiver:ids.children,introducedBy:ids.congregation}},dev);assert.equal(result.status,200);assert.equal(result.body.member.profileData.caregiver,ids.children);assert.equal(result.body.member.references.caregiver.id,ids.children);
-   assert.equal((await call('/members/'+ids.youth,'PATCH',{profileData:{caregiver:ids.youth}},dev)).status,400);
+   const result=await call('/members/'+ids.youth,'PATCH',{profileData:{caregiver:ids.children,introducedBy:ids.congregation}},dev);assert.equal(result.status,200);assert.equal(result.body.member.profileData.caregiver,ids.children);assert.equal(result.body.member.references.caregiver,undefined);
+   assert.equal((await call('/members/'+ids.youth,'PATCH',{profileData:{caregiver:ids.youth}},dev)).status,200);
    assert.equal((await call('/member-portraits/'+pendingId,'GET',undefined,manager)).status,404);assert.equal((await call('/member-portraits/'+ids.children)).status,401);
    assert.equal((await call('/member-options?id='+ids.children)).status,401);
    const childName=(await db.query('SELECT name FROM members WHERE id=$1',[ids.children])).rows[0].name;

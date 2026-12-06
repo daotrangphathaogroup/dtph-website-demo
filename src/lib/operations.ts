@@ -35,8 +35,7 @@ export function pendingDate(m:Member,today:string){
 }
 export type MemberWork = {unassigned:boolean;links:boolean;contact:string;transition:string;team:boolean;caregiver:string};
 export function matchesWork(flag:MemberWork,kind:WorkKind){return kind==='all'||Boolean(flag[kind]);}
-export function operationsReport(members:Member[],directoryMembers:Member[],today:string){
-  const directory=new Map(directoryMembers.filter(m=>m.registrationStatus==='approved').map(m=>[m.id,m]));
+export function operationsReport(members:Member[],_directoryMembers:Member[],today:string){
   const rows=[...new Map(members.filter(m=>m.registrationStatus==='approved').map(m=>[m.id,m])).values()];
   const flags=new Map<string,MemberWork>();
   const counts={all:rows.length,unassigned:0,contact:0,links:0,transition:0,team:0};
@@ -47,7 +46,7 @@ export function operationsReport(members:Member[],directoryMembers:Member[],toda
   for(const m of rows){
     const groupIndex=operationGroups.indexOf(m.group);if(groupIndex<0)continue;
     const caregiver=String(m.profileData?.caregiver??'').trim();
-    const valid=Boolean(caregiver&&caregiver!==m.id&&directory.has(caregiver));
+    const valid=Boolean(caregiver);
     const team = memberTeam(m);
     const teamIndex = teamsForGroup(m.group).some(value => String(value) === team) ? teamIds.indexOf(team) : -1;
     const flag:MemberWork={unassigned:!caregiver,links:Boolean(caregiver&&!valid),contact:contactIssue(m),transition:transitionReview(m,today),team:teamIndex<0,caregiver:valid?caregiver:''};
@@ -56,7 +55,7 @@ export function operationsReport(members:Member[],directoryMembers:Member[],toda
     const cell=matrix[teamIndex<0?teamIds.length:teamIndex].cells[groupIndex];cell.total++;if(flag.unassigned)cell.unassigned++;if(flag.links)cell.links++;
     if(valid){
       let entry=caregiverCounts.get(caregiver);
-      if(!entry){entry={id:caregiver,name:directory.get(caregiver)!.name,counts:[0,0,0],total:0};caregiverCounts.set(caregiver,entry);}
+      if(!entry){entry={id:caregiver,name:caregiver,counts:[0,0,0],total:0};caregiverCounts.set(caregiver,entry);}
       entry.counts[groupIndex]++;entry.total++;
     }
     const ward=memberWard(m);let numbers=wardCounts.get(ward);if(!numbers){numbers=[0,0,0];wardCounts.set(ward,numbers);}numbers[groupIndex]++;

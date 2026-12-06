@@ -13,7 +13,7 @@ export function normalizeRegistrationSchema(schema:RegistrationSchema):Registrat
  const canonical=groupFields(schema.group);
  const fields=[...canonical.map(f=>({...schema.fields.find(existing=>existing.key===f.key),...f})),
   ...schema.fields.filter(f=>isProfileFieldAvailable(f.key,schema.group)&&!canonical.some(c=>c.key===f.key))];
- return {...schema,version:Math.max(schema.version,17),fields};
+ return {...schema,version:Math.max(schema.version,18),fields};
 }
 export function isProfileFieldAvailable(key:string,group:MemberGroup):boolean {
  return ( !Object.values(participationYearKeys).includes(key)||key===participationYearKeys[group])&&!['job','hometown','personality','participationStartYear'].includes(key)&&(key!=='relativePhone'||group==='children')&&(!['nickname','schoolClass','parentName'].includes(key)||group==='children');
@@ -33,14 +33,14 @@ function groupFields(group:MemberGroup):ProfileField[]{
   field('introducedBy','Người giới thiệu','text',false,children?{staffOnly:true,hiddenInTable:true}:{}),
   field('notes','Ghi chú','textarea',false,{staffOnly:true}),field('status','Tình trạng','tags',false,{staffOnly:true,options:recognitionTags.map(t=>t.id)}),
   field('id','ID','text',false,{staffOnly:true,readOnly:true}),field('joined','Ngày ghi nhận hồ sơ','date',false,{staffOnly:true,readOnly:true,hiddenInTable:true}),
-  field('caregiver','HĐ chăm sóc','member',false,{staffOnly:true}),
+  field('caregiver','HĐ chăm sóc','text',false,{staffOnly:true}),
   field(participationYearKeys[group],'Ngày bắt đầu tham gia chúng','year',false,{staffOnly:true}),
   field('position','Vai trò','select',false,{staffOnly:true,options:[...roleOptions]}),
   ...(children?[field('nickname','Mã số')]:[])
  ];
 }
 // Sheet 1 owns the complete profile; staffOnly marks fields absent from sheet 2.
-export const defaultSchemas:Record<MemberGroup,RegistrationSchema>={children:{group:'children',version:17,fields:groupFields('children')},youth:{group:'youth',version:17,fields:groupFields('youth')},congregation:{group:'congregation',version:17,fields:groupFields('congregation')}};
+export const defaultSchemas:Record<MemberGroup,RegistrationSchema>={children:{group:'children',version:18,fields:groupFields('children')},youth:{group:'youth',version:18,fields:groupFields('youth')},congregation:{group:'congregation',version:18,fields:groupFields('congregation')}};
 export function profileVisibleFields(schema:RegistrationSchema):ProfileField[]{
  const fields=schema.fields.filter(field=>isProfileFieldAvailable(field.key,schema.group)&&!field.hiddenInTable);
  return [...fields.filter(field=>!['notes','status'].includes(field.key)),...fields.filter(field=>['notes','status'].includes(field.key))];

@@ -1,5 +1,6 @@
 'use client';
 import {useId, useState} from 'react';
+import {Trash2} from 'lucide-react';
 import type {ProfileField, RegistrationSchema, ProfileValues} from '../lib/registration';
 import RecognitionTagEditor from './RecognitionTagEditor';
 import {profileFieldLabel, profileVisibleFields} from '../lib/registration';
@@ -18,6 +19,7 @@ type Props = {
   memberId?: string;
   onSave: (values: ProfileValues) => Promise<void>;
   onCancel?: () => void;
+  onDelete?: () => void;
 };
 export default function ProfileForm({
   schema,
@@ -27,6 +29,7 @@ export default function ProfileForm({
   memberId,
   onSave,
   onCancel,
+  onDelete,
 }: Props) {
   const fields = profileVisibleFields(schema).filter((f) => !publicForm || !f.staffOnly);
   const [values, setValues] = useState<ProfileValues>(() =>
@@ -237,7 +240,8 @@ export default function ProfileForm({
         </div>
       </fieldset>
       {error && <Feedback>{error}</Feedback>}
-      <div className="form-actions">
+      <div className={`form-actions${onDelete ? " profile-edit-actions" : ""}`}>
+        {onDelete&&<Button variant="danger" className="profile-delete-action" disabled={busy||processing} onClick={onDelete}><Trash2 size={16}/>Xóa hồ sơ</Button>}
         {onCancel && (
           <Button variant="secondary" disabled={busy} onClick={onCancel}>
             Hủy

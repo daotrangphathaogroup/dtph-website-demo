@@ -177,6 +177,15 @@ export default function App({
     if(detail?.id===result.discardedId)setDetail(null);
     if(result.discardedId===current.id)setReviewingDuplicate(null);
   }
+  async function deleteProfile() {
+    if(!detail)return;
+    const id=detail.id;
+    await api(`/members/${id}`,'DELETE');
+    invalidate();
+    setData(d=>({...d,pendingRegistrations:d.pendingRegistrations?.filter(m=>m.id!==id),store:{...d.store,members:d.store.members.filter(m=>m.id!==id),enrollments:d.store.enrollments.filter(e=>e.memberId!==id)}}));
+    setDetail(null);setEditing(false);setRejecting(null);
+    if(reviewingDuplicate?.id===id)setReviewingDuplicate(null);
+  }
   async function saveProfile(profileData: ProfileValues) {
     if (!detail) return;
     const result = await api<{ member: Member }>(
@@ -351,6 +360,7 @@ export default function App({
           onEdit={setEditing}
           onApprove={() => requestApproval(detail)}
           onSave={saveProfile}
+          onDelete={deleteProfile}
         />
       )}
       {staff && reviewingDuplicate && (
