@@ -1,3 +1,15 @@
+# Cập nhật thống kê theo tổ — 09/12/2026
+
+- Tổng quan có bảng số lượng theo Tổ × Chúng, số đã duyệt, chờ duyệt và tỷ trọng. Các tab từng chúng có cùng bảng trong chế độ Thống kê, chỉ hiển thị chúng đó.
+- Biểu đồ đường thể hiện số hồ sơ đã duyệt được ghi nhận theo tháng của từng tổ. Theo ngày gửi (múi giờ Việt Nam), fallback ngày ghi nhận cũ; không phải số lượt điểm danh hay quy mô thành viên trong lịch sử. Thiếu ngày không được tự gán ngày hôm nay.
+- Bộ lọc tuổi dùng 0–14, 15–40, 41–100; thiếu ngày sinh và ngoài khoảng được tách riêng để không mất tổng số. Dùng chung ở tổng quan và từng chúng.
+- Bảng/tóm tắt theo đúng kỳ tháng/năm được chọn. Đường biểu đồ giữ 12 tháng trong năm để so sánh; chọn tất cả năm sẽ ghi rõ gộp các năm. Chọn tháng đánh dấu tháng đó, không loại các tháng đối chiếu trên đường.
+- Chờ duyệt tách khỏi số đã duyệt. Tổ chưa xác định và ngày chưa rõ được báo riêng. Dữ liệu rỗng hiển thị 0, không tạo số mẫu. Chạm hoặc focus từng tháng để đọc số; màn hình hẹp cuộn biểu đồ/bảng trong khung.
+
+---
+
+Tài liệu các thiết kế trước (một số bố cục đã được thay thế):
+
 # Dashboard quản lý
 
 Tổng quan dành cho Dev/Admin/Manager và là trang mặc định sau đăng nhập. Public chỉ sử dụng đăng ký thông tin; tìm kiếm nhanh dành cho tài khoản quản lý; không thấy dữ liệu quản trị.

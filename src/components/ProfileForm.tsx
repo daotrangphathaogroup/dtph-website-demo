@@ -3,8 +3,8 @@ import {useId, useState} from 'react';
 import {Trash2} from 'lucide-react';
 import type {ProfileField, RegistrationSchema, ProfileValues} from '../lib/registration';
 import RecognitionTagEditor from './RecognitionTagEditor';
-import {profileFieldLabel, profileVisibleFields} from '../lib/registration';
-import {currentWard, getTeam, teamAreas, teamsForGroup, teamOptionLabel} from '../lib/areas';
+import {profileFieldLabel, profileVisibleFields, normalizeRegistrationSchema} from '../lib/registration';
+import {currentWard, getTeam, groupForTeam, teamAreas, teamsForGroup, teamOptionLabel} from '../lib/areas';
 import {legacyProvinces} from '../lib/provinces';
 import MemberPicker from './MemberPicker';
 import PortraitInput from './PortraitInput';
@@ -31,20 +31,22 @@ export default function ProfileForm({
   onCancel,
   onDelete,
 }: Props) {
-  const fields = profileVisibleFields(schema).filter((f) => !publicForm || !f.staffOnly);
+  const initialFields = profileVisibleFields(schema).filter((f) => !publicForm || !f.staffOnly);
   const [values, setValues] = useState<ProfileValues>(() =>
-      Object.fromEntries(fields.map((f) => [f.key, initial[f.key] ?? ''])),
+      Object.fromEntries(initialFields.map((f) => [f.key, initial[f.key] ?? ''])),
     ),
     [error, setError] = useState(''),
     [busy, setBusy] = useState(false),
     [processing, setProcessing] = useState(false);
+  const group = groupForTeam(schema.group, values.address, values.team);
+  const fields = profileVisibleFields(group === schema.group ? schema : normalizeRegistrationSchema({...schema, group})).filter(f => !publicForm || !f.staffOnly);
   const inputPrefix = useId(),
     occupationList = useId();
   const update = (key: string, value: string) =>
     setValues((v) => ({
       ...v,
       [key]: value,
-      ...(key === 'address' ? {team: getTeam(value, schema.group) ?? ''} : {}),
+      ...(key === 'address' ? {team: getTeam(value) ?? ''} : {}),
     }));
   function control(f: ProfileField) {
     const label = profileFieldLabel(f),
@@ -93,11 +95,11 @@ export default function ProfileForm({
             {f.key === 'position' && value && !f.options?.includes(String(value)) && (
               <option value={value} disabled>{value} (giá trị cũ)</option>
             )}
-            {f.type === 'ward' && value && getTeam(value, schema.group) === null && (
+            {f.type === 'ward' && value && getTeam(value) === null && (
               <option value={value}>{value}</option>
             )}
             {f.type === 'ward'
-              ? teamsForGroup(schema.group).map((team) => (
+              ? teamsForGroup().map((team) => (
                   <optgroup key={team} label={`Tổ ${team}`}>
                     {teamAreas[team].map((ward) => (
                       <option key={ward} value={ward}>
@@ -109,7 +111,7 @@ export default function ProfileForm({
               : (f.type === 'province'
                   ? legacyProvinces
                   : f.type === 'team'
-                    ? teamsForGroup(schema.group).map(String)
+                    ? teamsForGroup().map(String)
                     : (f.options ?? [])
                 ).map((option) => (
                   <option key={option} value={option}>
@@ -201,7 +203,7 @@ export default function ProfileForm({
           await onSave(
             Object.fromEntries(
               Object.entries(values).filter(
-                ([key]) => !fields.find((f) => f.key === key)?.readOnly,
+                ([key]) => fields.some(f => f.key === key && !f.readOnly),
               ),
             ),
           );
@@ -232,13 +234,14 @@ export default function ProfileForm({
               </label>
               {control(f)}
               {f.key === 'team' && (
-                <small className="muted">Tự điền theo phường; có thể chọn lại Tổ.</small>
+                <small className="muted">Tự điền theo phường; có thể chọn lại Tổ. Tổ 4/5 luôn thuộc Đạo tràng.</small>
               )}
               {f.readOnly && <small className="muted">{f.key === "addressNew" ? "Tự đối chiếu từ địa chỉ cũ" : "Hệ thống tự tạo"}</small>}
             </div>
           ))}
         </div>
       </fieldset>
+      {group !== schema.group && <p className="muted" role="status">Tổ 4/5 thuộc Đạo tràng. Hồ sơ sẽ chuyển sang Đạo tràng khi lưu.</p>}
       {error && <Feedback>{error}</Feedback>}
       <div className={`form-actions${onDelete ? " profile-edit-actions" : ""}`}>
         {onDelete&&<Button variant="danger" className="profile-delete-action" disabled={busy||processing} onClick={onDelete}><Trash2 size={16}/>Xóa hồ sơ</Button>}

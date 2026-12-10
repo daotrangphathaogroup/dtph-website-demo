@@ -70,7 +70,7 @@ export default function RegistrationIntake({
     moveFocus = useRef(false);
   const today = todayInVietnam(),
     birthday = String(values.birthday),
-    group = registrationGroup(birthday, today),
+    group = registrationGroup(birthday, today, values.address, values.team),
     age = registrationAge(birthday, today),
     children = group === "children";
   const steps = children
@@ -135,15 +135,15 @@ export default function RegistrationIntake({
   function update(key: string, value: string) {
     setReviewPayload("");
     setError("");
-    if (key === "birthday" && registrationGroup(value, today) !== group) {
+    if (key === "birthday" && registrationGroup(value, today, values.address, values.team) !== group) {
       setCurrent(0);
-      const nextGroup = registrationGroup(value, today);
+      const nextGroup = registrationGroup(value, today, values.address, values.team);
       if (nextGroup && group) setReached(n=>Math.min(n,4));
     }
     setValues((v) => ({
       ...v,
       [key]: value,
-      ...(key === "address" ? { team: getTeam(value, group) ?? "" } : {}),
+      ...(key === "address" ? { team: getTeam(value) ?? "" } : {}),
     }));
   }
   function activateStep(step: number) {
@@ -379,7 +379,7 @@ export default function RegistrationIntake({
                           onChange={(e) => update("address", e.target.value)}
                         >
                           <option value="">Chọn phường/xã</option>
-                          {teamsForGroup(group).map((team) => (
+                          {teamsForGroup().map((team) => (
                             <optgroup key={team} label={`Tổ ${team}`}>
                               {teamAreas[team].map((ward) => (
                                 <option key={ward}>{ward}</option>
@@ -392,7 +392,7 @@ export default function RegistrationIntake({
                         required
                         label="Tổ"
                         htmlFor={`${id}-team`}
-                        hint="Hệ thống gợi ý Tổ khi có phân công. Bạn có thể tự chọn Tổ."
+                        hint="Tự điền theo địa chỉ, có thể chọn lại. Tổ 4/5 luôn thuộc Đạo tràng."
                       >
                         <select
                           id={`${id}-team`}
@@ -401,7 +401,7 @@ export default function RegistrationIntake({
                           onChange={(e) => update("team", e.target.value)}
                         >
                           <option value="">Chọn tổ</option>
-                          {teamsForGroup(group).map((team) => (
+                          {teamsForGroup().map((team) => (
                             <option value={team} key={team}>
                               {teamOptionLabel(team)}
                             </option>

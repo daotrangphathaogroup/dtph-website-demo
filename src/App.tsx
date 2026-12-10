@@ -253,6 +253,7 @@ export default function App({
       group={group}
       staff={staff}
       waiting={waiting}
+      managementContacts={data.managementContacts}
       onNavigate={navigate}
       onLogout={() => void logout()}
     >
@@ -302,7 +303,7 @@ export default function App({
             <RegistrationIntake
               key={staff?.id ?? "public"}
               isStaff={!!staff}
-              onRegistered={() => void refreshWithNotice()}
+              onRegistered={() => {invalidate(); void refreshWithNotice();}}
             />
           )}
           {page === "search" && staff && <QuickSearch members={data.store.members} onOpen={member => openProfile(member, false)} />}

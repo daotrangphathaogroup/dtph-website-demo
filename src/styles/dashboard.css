@@ -1661,8 +1661,8 @@
 .group-team-values {display: flex; flex-wrap: wrap; gap: 6px 12px; margin-top: 10px; font-size: 12px;}
 .group-team-values > span {display: inline-flex; align-items: center; gap: 5px;}
 .group-team-values i {width: 6px; height: 6px; border-radius: 50%; background: var(--team-swatch);}
-.group-workbar {display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;}
-.group-workbar .dashboard-filter-panel {min-width: 0; flex: 1 1 270px;}
+.group-workbar {display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 16px;}
+
 .group-workbar .segmented-control {max-width: 100%; flex-wrap: wrap;}
 .group-workbar .segmented-control button > span {padding: 1px 5px; border-radius: 5px; background: var(--surface-secondary); font-size: 11px;}
 .group-workbar .segmented-control button > .group-pending-count {background: #faebd3; color: #854b0a;}
@@ -1706,22 +1706,32 @@
 .group-view-stage {min-width: 0; display: flow-root;}
 .group-view-stage[data-switching] {overflow: clip;}
 .group-workbar {
-  padding: 10px;
+  container: group-controls / inline-size;
+  position: relative;
+  z-index: 20;
+  padding: 16px;
   border: 1px solid var(--line);
   border-radius: 13px;
   background: var(--surface);
-  align-items: center;
+  align-items: end;
 }
 .group-workbar .dashboard-filter-panel {
   padding: 0;
   border: 0;
   background: transparent;
   box-shadow: none;
+  display: grid;
+  grid-template-columns: minmax(130px, 150px) auto 40px;
+  align-items: end;
+  justify-content: end;
   gap: 8px;
-  flex: 1 1 250px;
+  min-width: 0;
 }
-.group-workbar .active-filter-chips {min-width: 0;}
-.group-workbar .segmented-control {flex-shrink: 0;}
+.group-workbar > .active-filter-chips {grid-column: 1 / -1; min-width: 0; margin: -4px 0 0;}
+.group-workbar > .segmented-control {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); height: 40px; min-width: 0; padding: 3px;}
+.group-workbar > .segmented-control button {height: 32px; min-width: 0; padding-block: 4px;}
+.group-workbar .filter-popover-anchor > .button, .group-workbar .dashboard-refresh {height: 40px; min-height: 40px;}
+.group-workbar .dashboard-refresh {width: 40px; padding: 0;}
 .group-summary .group-indicator {align-items: center;}
 .group-indicator div {min-width: 0;}
 .group-team-values {column-gap: 14px; row-gap: 8px;}
@@ -1735,10 +1745,10 @@
 }
 .group-dashboard .dashboard-analysis {align-items: stretch;}
 @media (max-width: 600px) {
-  .group-workbar {gap: 10px; padding: 10px;}
+  .group-workbar {gap: 16px; padding: 16px;}
   .group-workbar > .segmented-control {width: 100%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));}
   .group-workbar .segmented-control button {padding-inline: 5px; gap: 4px;}
-  .group-workbar .dashboard-filter-panel {flex-basis: 100%;}
+
   .group-profile-distribution .dashboard-card-heading {padding: 0;}
   .group-profile-distribution ul {padding: 0;}
 }
@@ -1785,3 +1795,44 @@
   .monthly-column .monthly-track i {transition: filter 180ms ease;}
   .monthly-column:hover .monthly-track i {filter: brightness(1.12);}
 }
+
+/* Keep team selection visible across list, review and statistics modes. */
+.group-team-filter {grid-column: 1 / -1; min-width: 0; padding-top: 12px; border-top: 1px solid var(--line);}
+.group-team-filter-heading {display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; margin-bottom: 9px;}
+.group-team-filter-heading > span {font-size: 12px; font-weight: 650; color: var(--text);}
+.group-team-filter-heading small {font-size: 11px; color: var(--text-secondary);}
+.group-team-filter > [role="group"] {display: flex; flex-wrap: wrap; gap: 7px;}
+.group-team-filter button {display: inline-flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 40px; padding: 7px 11px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface); color: var(--text-secondary); font-size: 12px; cursor: pointer;}
+.group-team-filter button b {min-width: 22px; padding: 2px 6px; border-radius: 5px; background: var(--surface-secondary); color: var(--text); font-size: 11px; font-variant-numeric: tabular-nums;}
+.group-team-filter button[aria-pressed="true"] {border-color: color-mix(in srgb,var(--group-accent) 45%,var(--line)); color: var(--group-accent); background: color-mix(in srgb,var(--group-accent) 7%,var(--surface)); font-weight: 650;}
+.group-team-filter button[aria-pressed="true"] b {background: color-mix(in srgb,var(--group-accent) 13%,var(--surface)); color: var(--group-accent);}
+.group-team-filter button:focus-visible {outline: 2px solid var(--group-accent); outline-offset: 2px;}
+@media(hover:hover){.group-team-filter button:hover {border-color: var(--group-accent);}}
+@media(prefers-reduced-motion:no-preference){.group-team-filter button {transition: background-color 160ms ease,border-color 160ms ease;}}
+@media(max-width:600px){.group-team-filter > [role="group"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));}.group-team-filter button {min-width:0;gap:6px;text-align:left;}.group-team-filter button span {line-height:1.5;}}
+
+
+.dashboard-year-filter {display: grid; gap: 4px; min-width: 0; margin: 0; color: var(--text-secondary); font-size: 11px; font-weight: 500;}
+.dashboard-year-filter select {width: 100%; height: 40px; min-height: 40px; padding: 6px 28px 6px 10px; border: 1px solid var(--line); border-radius: 8px; background-color: var(--surface); color: var(--ink); font-size: 12px;}
+.dashboard-year-filter select:focus-visible {outline: 2px solid var(--group-accent); outline-offset: 2px;}
+
+@container group-controls (max-width: 760px) {
+  .group-workbar > .segmented-control, .group-workbar > .dashboard-filter-panel {grid-column: 1 / -1; width: 100%;}
+  .group-workbar > .dashboard-filter-panel {grid-template-columns: minmax(0, 1fr) auto 40px;}
+}
+@container group-controls (max-width: 560px) {
+  .group-team-filter > [role="group"] {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+  .group-team-filter button {min-height:52px;gap:8px;text-align:left;}
+}
+@container group-controls (max-width: 340px) {
+  .group-workbar > .segmented-control button {font-size:11px;padding-inline:4px;gap:4px;}
+  .group-workbar > .segmented-control button svg {display:none;}
+}
+@container group-controls (max-width: 280px) {
+  .group-team-filter > [role="group"] {grid-template-columns:minmax(0,1fr);}
+  .group-team-filter button {min-height:40px;}
+  .group-workbar .filter-popover-anchor > .button {padding-inline:9px;font-size:12px;gap:6px;}
+}
+
+.group-workbar .filter-popover-anchor {position:static;}
+.group-workbar .management-filter-popover {left:auto;right:0;width:min(320px,100%);max-width:none;}

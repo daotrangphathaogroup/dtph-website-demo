@@ -15,13 +15,13 @@ export function usePortalData() {
     [loading, setLoading] = useState(true),
     [updatedAt, setUpdatedAt] = useState('');
   const version = useRef(0),
-    inFlight = useRef<Promise<void> | null>(null),
+    inFlight = useRef<{version:number;promise:Promise<void>} | null>(null),
     mounted = useRef(false);
   const invalidate = useCallback(() => {
     version.current++;
   }, []);
   const refresh = useCallback(() => {
-    if (inFlight.current) return inFlight.current;
+    if (inFlight.current?.version === version.current) return inFlight.current.promise;
     const requestVersion = ++version.current;
     const request = api<Bootstrap>('/bootstrap')
       .then((state) => {
@@ -30,11 +30,16 @@ export function usePortalData() {
         setUpdatedAt(new Date().toISOString());
         setError('');
       })
+      .catch(error => {
+        if (requestVersion === version.current) throw error;
+      })
       .finally(() => {
-        inFlight.current = null;
-        if (mounted.current) setLoading(false);
+        if (inFlight.current?.promise === request) {
+          inFlight.current = null;
+          if (mounted.current) setLoading(false);
+        }
       });
-    inFlight.current = request;
+    inFlight.current = {version:requestVersion,promise:request};
     return request;
   }, []);
   useEffect(() => {

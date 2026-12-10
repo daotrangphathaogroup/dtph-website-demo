@@ -7,11 +7,13 @@ import {teamsForGroup,teamOptionLabel} from '../../lib/areas';
 import {groupLabels} from '../../lib/types';
 import type {Member, MemberGroup} from '../../lib/types';
 import type {RegistrationSchema} from '../../lib/registration';
-import {emptyDashboardFilters, filterDashboard, memberWard, monthlyRegistrations, registrationDate, todayInVietnam} from '../../lib/dashboard';
+import {ageBands, emptyDashboardFilters, filterDashboard, memberWard, monthlyTeamSeries, registrationDate, todayInVietnam} from '../../lib/dashboard';
 import {emptyOperationFilters, filterOperations, matchesWork, operationGroups, operationsReport, pendingDate, workLabels} from '../../lib/operations';
 import {useChartMotion} from '../../hooks/useChartMotion';
+import type {AgeBand} from '../../lib/dashboard';
 import type {OperationFilters, WorkKind} from '../../lib/operations';
 import DashboardMemberList from './DashboardMemberList';
+import TeamStatistics from './TeamStatistics';
 import {Donut, RegistrationMonthChart} from './DashboardCharts';
 
 const colors = ['var(--children-color)', 'var(--youth-color)', 'var(--congregation-color)'];
@@ -30,6 +32,7 @@ type Props = {
 };
 
 export default function OperationalOverview({members, pending, schemas, canEdit, onOpen, lastUpdated, pendingPanel, onRefresh}: Props) {
+  const [age, setAge] = useState<AgeBand | 'all'>('all');
   const [year, setYear] = useState("all");
   const [month, setMonth] = useState<number | null>(null);
   const [filters, setFilters] = useState(emptyOperationFilters);
@@ -39,10 +42,11 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
   const queueMotion = useChartMotion();
   const today = todayInVietnam();
   const directory = useMemo(() => members.filter(member => member.registrationStatus === 'approved'), [members]);
-  const periodFilters = useMemo(() => ({...emptyDashboardFilters, year, month}), [year, month]);
+  const periodFilters = useMemo(() => ({...emptyDashboardFilters, year, month, age}), [year, month, age]);
   const approved = useMemo(() => filterDashboard(filterOperations(directory, filters), periodFilters), [directory, filters, periodFilters]);
   const yearRecords = useMemo(() => filterDashboard(filterOperations(directory, filters), {...periodFilters, month: null}), [directory, filters, periodFilters]);
   const yearPending = useMemo(() => filterDashboard(filterOperations(pending, filters), {...periodFilters, month: null}), [pending, filters, periodFilters]);
+  const monthSeries=useMemo(()=>monthlyTeamSeries(yearRecords,yearPending,filters.group==='all'?undefined:filters.group,filters.team),[yearRecords,yearPending,filters.group,filters.team]);
   const years = useMemo(() => [...new Set([today.slice(0, 4), ...directory.concat(pending).map(member => registrationDate(member).slice(0, 4)).filter(Boolean)])].sort().reverse(), [directory, pending, today]);
   const period = month ? `Tháng ${month} · ${year === 'all' ? 'Tất cả các năm' : year}` : year === 'all' ? 'Mọi thời điểm' : `Năm ${year}`;
   const report = useMemo(() => operationsReport(approved, directory, today), [approved, directory, today]);
@@ -54,7 +58,7 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
     .sort((a, b) => a.localeCompare(b, 'vi')), [directory, pending]);
   const waiting = useMemo(() => filterDashboard(filterOperations(pending.filter(member => member.registrationStatus === 'pending'), filters), periodFilters)
     .sort((a, b) => (pendingDate(a, today) - pendingDate(b, today)) || a.id.localeCompare(b.id)), [pending, filters, today, periodFilters]);
-  const filtered = filters.group !== 'all' || filters.team !== 'all' || filters.ward !== 'all' || year !== 'all' || month !== null;
+  const filtered = age !== 'all' || filters.group !== 'all' || filters.team !== 'all' || filters.ward !== 'all' || year !== 'all' || month !== null;
 
   function changeFilter<K extends keyof OperationFilters>(key: K, value: OperationFilters[K]) {
     setFilters(previous => {
@@ -100,7 +104,7 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
               <i aria-hidden="true" />{groupLabels[group]}
             </button>)}
           </div>
-          <Button variant="ghost" aria-label="Xóa bộ lọc" title="Xóa bộ lọc" disabled={!filtered} onClick={() => {setFilters(emptyOperationFilters); setWork('all'); setYear('all'); setMonth(null);}}>
+          <Button variant="ghost" aria-label="Xóa bộ lọc" title="Xóa bộ lọc" disabled={!filtered} onClick={() => {setFilters(emptyOperationFilters); setAge('all'); setWork('all'); setYear('all'); setMonth(null);}}>
             <FilterX size={15} /><span>Xóa bộ lọc</span>
           </Button>
         </div>
@@ -118,6 +122,12 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
               <option value="all">Tất cả khu vực</option>
               {wardOptions.map(ward => <option key={ward}>{ward}</option>)}
               <option value="unknown">Chưa rõ khu vực</option>
+            </select>
+          </label>
+          <label>Độ tuổi
+            <select aria-label="Lọc độ tuổi tổng quan" value={age} onChange={e => setAge(e.target.value as AgeBand | 'all')}>
+              <option value="all">Tất cả độ tuổi</option>
+              {ageBands.map(b => <option key={b.key} value={b.key}>{b.label}</option>)}
             </select>
           </label>
           <label>Năm đăng ký
@@ -177,7 +187,8 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
           {!waiting.length && <p className="ops-queue-empty">Không có phiếu chờ duyệt.</p>}
         </section>
       </div>
-      <RegistrationMonthChart months={monthlyRegistrations(yearRecords)} pendingMonths={monthlyRegistrations(yearPending)} month={month} period={year === 'all' ? 'Tất cả các năm · theo ngày ghi nhận hồ sơ' : `Năm ${year} · theo ngày ghi nhận hồ sơ`} total={yearRecords.length} />
+      <RegistrationMonthChart series={monthSeries} month={month} period={year === 'all' ? 'Tất cả các năm · theo ngày ghi nhận hồ sơ' : `Năm ${year} · theo ngày ghi nhận hồ sơ`} total={yearRecords.length} />
+      <TeamStatistics members={approved} pending={waiting} scope={filters.group==='all'?undefined:filters.group} period={period}/>
       {waiting.length > 0 && pendingPanel(waiting)}
       <section className="ops-records" aria-label="Danh sách hồ sơ">
         <h2>{workLabels[work]} <small>{formatCount(records.length)}</small></h2>

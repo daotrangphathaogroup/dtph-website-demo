@@ -162,11 +162,12 @@
 .ops-group-filter [data-group="youth"] {--scope-color: var(--youth-color);}
 .ops-group-filter [data-group="congregation"] {--scope-color: var(--congregation-color);}
 .ops-filter-top > .button {flex-shrink: 0; padding-inline: 8px;}
-.ops-filter-details {display: grid; grid-template-columns: minmax(0, 1fr) minmax(140px, 210px) 150px; gap: 14px;}
+.ops-filter-details {display: grid; align-items: end; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px;}
 .ops-filters :is(label, legend) {font-size: 11px; color: #596779; font-weight: 500;}
 .ops-filters label {display: grid; gap: 6px; min-width: 0;}
 .ops-filters legend {margin-bottom: 6px;}
 .ops-filters select {min-width: 0; width: 100%; min-height: 36px; font-size: 12px; background-color: var(--surface); border-color: #dce3ee; border-radius: 9px; box-shadow: 0 1px 3px rgb(35 69 120 / 3%);}
+.ops-team-filter {grid-column: 1 / -1;}
 .ops-team-filter > div {display: flex; flex-wrap: wrap; gap: 5px;}
 .ops-team-filter button, .ops-month-filter button {min-height: 36px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--text-secondary); padding: 6px 11px; font-variant-numeric: tabular-nums;}
 .ops-filters :is(.ops-team-filter, .ops-month-filter) button[aria-pressed="true"] {background: linear-gradient(180deg, #edf5ff, #e4eeff); border-color: #afc8f0; color: #2056a6; font-weight: 600; box-shadow: inset 0 1px #fff, 0 1px 3px rgb(40 85 160 / 8%);}
@@ -179,7 +180,7 @@
 @container (max-width: 720px) {
   .ops-filter-top {align-items: center;}
   .ops-group-filter {display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 1;}
-  .ops-filter-details {grid-template-columns: minmax(0, 1fr) 140px;}
+  .ops-filter-details {grid-template-columns: repeat(3, minmax(0, 1fr));}
   .ops-team-filter {grid-column: 1 / -1;}
   .ops-month-filter > div {grid-template-columns: repeat(7, minmax(0, 1fr));}
 }
@@ -188,7 +189,8 @@
   .ops-group-filter > button {padding-inline: 7px; font-size: 11px;}
   .ops-filter-top > .button {min-width: 32px; min-height: 32px; padding: 8px;}
   .ops-filter-top > .button > span {display: none;}
-  .ops-filter-details {grid-template-columns: minmax(0, 1fr) 125px; gap: 12px;}
+  .ops-filter-details {grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px;}
+  .ops-filter-details > label:first-of-type {grid-column: 1 / -1;}
   .ops-team-filter button {padding-inline: 9px;}
 }
 

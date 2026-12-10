@@ -22,7 +22,7 @@ import Brand from "../Brand";
 import SiteFooter from "./SiteFooter";
 import ManagementSidebar from "./ManagementSidebar";
 import { IconButton } from "../ui/primitives";
-import type { Session } from "../../lib/api";
+import type { ManagementContact, Session } from "../../lib/api";
 import type { MemberGroup } from "../../lib/types";
 import { groupLabels } from "../../lib/types";
 import {usePageMotion} from '../../hooks/usePageMotion';
@@ -32,6 +32,7 @@ type Props = {
   page: WorkspacePage;
   group: MemberGroup;
   staff: Session | null;
+  managementContacts?: ManagementContact[];
   waiting: Record<MemberGroup, number>;
   onNavigate: (page: WorkspacePage, group?: MemberGroup) => void;
   onLogout: () => void;
@@ -42,6 +43,7 @@ export default function WorkspaceShell({
   group,
   staff,
   waiting,
+  managementContacts = [],
   onNavigate,
   onLogout,
   children,
@@ -323,7 +325,7 @@ export default function WorkspaceShell({
           </main>
           <SiteFooter />
         </div>
-        {staff && <ManagementSidebar />}
+        {staff && <ManagementSidebar contacts={managementContacts} />}
       </div>
     </div>
   );

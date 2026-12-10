@@ -22,3 +22,30 @@
 @import "./styles/profile-card.css";
 
 @import './styles/finishing.css';
+
+/* Detailed team statistics */
+.team-stats-panel{border:1px solid var(--border,#e5e9ef);border-radius:18px;background:var(--surface,#fff);overflow:hidden;color:var(--text,#253346)}
+.team-stats-heading{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:22px 24px;border-bottom:1px solid #edf0f4}.team-stats-heading h2{font-size:17px;margin:0}.team-stats-heading p{font-size:12px;color:#738092;margin:6px 0 0}.team-stats-total{font-size:27px;font-weight:750;font-variant-numeric:tabular-nums}.team-stats-total small{font-size:12px;font-weight:500;color:#738092}.team-stats-panel h3{font-size:15px;margin:0 0 8px}.team-stats-dot{display:inline-block;width:9px;height:9px;border-radius:50%;flex-shrink:0}.team-stats-dot{margin-right:8px}.team-stats-summary{border-left:1px solid #edf0f4;padding-left:24px}.team-stats-summary>div{padding:16px;border-radius:12px;background:#eff8f7;margin-top:12px}.team-stats-summary>div+div{background:#f4f6fc}.team-stats-summary span{font-size:11px;color:#677b83;display:block}.team-stats-summary strong{display:block;font-size:20px;line-height:1.4;margin:10px 0 5px}.team-stats-summary strong small{font-size:12px;font-weight:500}.team-stats-summary p{font-size:11px;color:#71808e;line-height:1.7;margin:0}.team-stats-tableWrap{overflow-x:auto;border-top:1px solid #edf0f4}.team-stats-tableWrap table{border-collapse:collapse;width:100%;font-size:12px;white-space:nowrap}.team-stats-tableWrap th,.team-stats-tableWrap td{padding:13px 20px;text-align:right;border-bottom:1px solid #edf0f4;font-variant-numeric:tabular-nums}.team-stats-tableWrap th:first-child{text-align:left}.team-stats-tableWrap thead{background:#f7f9fc;color:#6b7788}.team-stats-tableWrap thead th{font-weight:550;font-size:11px}.team-stats-tableWrap tbody th{font-weight:600}.team-stats-tableWrap tfoot{background:#f7f9fc;font-weight:700}.team-stats-tableWrap tfoot th,.team-stats-tableWrap tfoot td{border-bottom:0}.team-stats-share{display:inline-block;width:52px;height:5px;background:#eef1f5;border-radius:4px;overflow:hidden;vertical-align:middle;margin-right:9px}.team-stats-share i{display:block;height:100%;border-radius:4px}
+@media(max-width:1100px){.team-stats-summary{display:flex;flex-wrap:wrap;gap:12px;border:0;padding:0}.team-stats-summary h3{width:100%;margin:0}.team-stats-summary>div{flex:1;margin:0;min-width:180px}.team-stats-tableWrap th,.team-stats-tableWrap td{padding:12px 14px}}
+@media(max-width:600px){.team-stats-heading{padding:16px}.team-stats-heading{align-items:flex-start}.team-stats-heading h2{font-size:15px}.team-stats-total{font-size:22px}.team-stats-total small{display:block;text-align:right}.team-stats-summary>div{min-width:140px}.team-stats-summary strong{font-size:17px}}
+
+
+
+.team-stats-tableWrap th:first-child {padding-left:24px;}
+.team-stats-tableWrap tr > :last-child {padding-right:24px;}
+@media(max-width:600px){.team-stats-tableWrap th:first-child{padding-left:16px}.team-stats-tableWrap tr > :last-child{padding-right:16px}}
+
+.monthly-chart-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;}
+.dashboard-month-chart > .dashboard-card-heading{flex-wrap:wrap;gap:14px;}
+.team-stats-summary.team-stats-summary-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;border:0;padding:20px 24px;}
+.team-stats-summary-row>div{margin:0;min-width:0;}
+@media(max-width:600px){.monthly-chart-controls{width:100%;justify-content:space-between;}.monthly-chart-controls .segmented-control{min-width:0;}.monthly-chart-controls .segmented-control button{padding-inline:8px;font-size:11px;}.team-stats-summary.team-stats-summary-row{gap:12px;padding:16px;}}
+
+.monthly-bars-chart{position:relative;}
+.monthly-bars-chart button.monthly-column{border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;min-width:0;}
+.monthly-bars-chart .monthly-track{gap:2px;}
+.monthly-bars-chart .monthly-track i{width:0;min-width:0;flex:1;}
+.monthly-bars-chart button.monthly-column:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:4px;}
+.monthly-bars-tooltip{top:0;transform:translateX(-50%);z-index:5;}
+.area-chart-tooltip .monthly-tooltip-total{border-top:1px solid var(--line);padding-top:6px;margin-top:4px;}
+.monthly-tooltip-total>i{visibility:hidden;}

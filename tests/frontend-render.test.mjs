@@ -223,7 +223,7 @@ test("Overview keeps working filters and member table alongside the two summary 
   );
   for (const label of ['Hồ sơ đã duyệt','Đăng ký chờ duyệt','Cơ cấu 3 chúng','Chúng thiếu nhi','Chúng thanh niên','Đạo tràng']) assert.ok(markup.includes(label), label);
   assert.match(markup, /Không có phiếu chờ duyệt/);
-  for (const control of ['Bộ lọc tổng quan','Lọc công việc','Xuất Excel']) assert.ok(markup.includes(control), control);
+  for (const control of ['Bộ lọc tổng quan','Lọc công việc','Xuất Excel','Thống kê theo tổ','Lọc độ tuổi tổng quan','0–14 tuổi','15–40 tuổi','41–100 tuổi']) assert.ok(markup.includes(control), control);
   assert.doesNotMatch(markup, /Tổ × Chúng|Phân công cho HĐ chăm sóc|Địa chỉ \(mới\) × Chúng/);
 });
 
@@ -290,4 +290,46 @@ test('Compact profile editor omits fields outside the group and retains separate
    assert.match(markup,/Họ và tên PH/);
   }else assert.doesNotMatch(markup,/Mã số|SĐT PH|Họ và tên PH|Chọn lớp/);
  }
+});
+
+test("All three group pages expose scoped team buttons outside the filter popover", () => {
+ for(const scope of ['children','youth','congregation']){
+  const markup=render(h(ManagementDashboard,{members:[{...member(1),group:scope,team:1,profileData:{...member(1).profileData,team:1}}],pending:[],schemas:defaultSchemas,scope,canEdit:false,onOpen:noop,pendingPanel:()=>null,lastUpdated:'2026-12-09T00:00:00Z',onRefresh:async()=>{}}));
+  assert.match(markup,/aria-label="Lọc tổ sinh hoạt"/);
+  assert.match(markup,/Tất cả tổ<\/span><b>1<\/b>/);
+  assert.match(markup,/Tổ 1<\/span><b>1<\/b>/);
+  assert.match(markup,/Bộ lọc khác/);
+  assert.doesNotMatch(markup,/aria-label="Điều kiện đang áp dụng"/);
+  assert.match(markup,/<select aria-label="Lọc năm đăng ký"/);
+  assert.equal(markup.includes('Tổ 4 · Trị An'),scope==='congregation');
+  assert.equal(markup.includes('Tổ 5 · Thị trấn Vĩnh An'),scope==='congregation');
+  assert.doesNotMatch(markup,/<select[^>]*aria-label="Lọc tổ"/);
+ }
+});
+
+test('Monthly chart renders team series on one shared axis without a pending-status line',async()=>{
+ const {default:MonthlyAreaChart}=await import('../src/features/dashboard/MonthlyAreaChart.tsx');
+ const markup=render(h(MonthlyAreaChart,{series:[{key:'1',label:'Tổ 1',months:[0,2,...Array(10).fill(0)],color:'#059f92'},{key:'2',label:'Tổ 2',months:[0,4,...Array(10).fill(0)],color:'#3978d4'}],title:'Số hồ sơ theo tháng'}));
+ assert.match(markup,/Số hồ sơ theo tháng/);assert.match(markup,/Tổ 1/);assert.match(markup,/Tổ 2/);
+ assert.equal((markup.match(/class="area-chart-line"/g)||[]).length,2);
+ assert.doesNotMatch(markup,/Chờ duyệt|comparison|NaN|Infinity/);
+});
+
+test('Management contacts render in staff sidebar and never in public workspace',()=>{
+ const contacts=[{name:'Người quản lý thử',dharmaName:'Pháp danh thử',role:'Thủ lĩnh',phone:'0901234567'}];
+ for(const role of [null,'manager','admin','dev']){
+  const markup=render(h(WorkspaceShell,{page:'dashboard',group:'children',staff:role?{id:'staff',username:'staff',role}:null,managementContacts:contacts,waiting,onNavigate:noop,onLogout:noop},h('p',null,'Content')));
+  assert.equal(markup.includes('Người quản lý thử'),!!role);
+  assert.equal(markup.includes('Pháp danh thử'),!!role);
+  assert.equal(markup.includes('tel:0901234567'),!!role);
+  if(role)assert.match(markup,/0901\.234\.567/);
+ }
+});
+
+test('Overview has one monthly chart with registration/profile choices and keeps the team table',()=>{
+ const markup=render(h(ManagementDashboard,{members:[member(1)],pending:[],schemas:defaultSchemas,canEdit:false,onOpen:noop,pendingPanel:()=>null,lastUpdated:'2026-12-10T00:00:00Z',onRefresh:async()=>{}}));
+ assert.equal((markup.match(/aria-label="Thống kê theo tháng"/g)||[]).length,1);
+ assert.match(markup,/aria-label="Dữ liệu theo tháng"/);
+ assert.match(markup,/Số lượng hồ sơ theo tổ và chúng/);
+ assert.doesNotMatch(markup,/Hồ sơ ghi nhận theo tháng|team-stats-month-detail/);
 });

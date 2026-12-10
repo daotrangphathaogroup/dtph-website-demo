@@ -5,13 +5,14 @@ import {BarChart3,List,Clock3,UsersRound,Network} from 'lucide-react';
 import {EmptyState,SegmentedControl} from './ui/primitives';
 import type {Member,MemberGroup} from '../lib/types';
 import type {RegistrationSchema} from '../lib/registration';
-import {wards,currentWard,teamsForGroup} from '../lib/areas';
-import {distribution,emptyDashboardFilters,filterDashboard,memberTeam,memberWard,monthlyRegistrations,registrationDate,todayInVietnam} from '../lib/dashboard';
+import {wards,currentWard,teamsForGroup,teamOptionLabel} from '../lib/areas';
+import {distribution,emptyDashboardFilters,filterDashboard,memberTeam,memberWard,monthlyTeamSeries,registrationDate,todayInVietnam} from '../lib/dashboard';
 import type {DashboardFilters as Filters} from '../lib/dashboard';
 import {useGroupViewTransition} from '../hooks/useGroupViewTransition';
 import OperationalOverview from '../features/dashboard/OperationalOverview';
 import DashboardFilters from '../features/dashboard/DashboardFilters';
 import DashboardCharts from '../features/dashboard/DashboardCharts';
+import TeamStatistics from '../features/dashboard/TeamStatistics';
 import type {Dimension} from '../features/dashboard/DashboardCharts';
 import DashboardMemberList from '../features/dashboard/DashboardMemberList';
 const currentWards = [...new Set(wards.map(currentWard))].filter(Boolean);
@@ -59,7 +60,13 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
   const bars=useMemo(()=>distribution(approved,dimension,asOf),[approved,dimension,asOf]);
   const chartApproved = useMemo(() => filterDashboard(members, {...filters, month: null}, scope, asOf), [members, filters, scope, asOf]);
   const chartPending = useMemo(() => filterDashboard(pending, {...filters, month: null}, scope, asOf), [pending, filters, scope, asOf]);
-  const months=useMemo(()=>monthlyRegistrations(chartApproved),[chartApproved]);
+  const monthSeries=useMemo(()=>monthlyTeamSeries(chartApproved,chartPending,scope,filters.team),[chartApproved,chartPending,scope,filters.team]);
+  const teamOptions=useMemo(()=>{
+    const rows=filterDashboard(view==='pending'?pending:members,{...filters,team:'all'},scope,asOf);
+    return [{value:'all',label:'Tất cả tổ',count:rows.length},
+      ...teamsForGroup(scope).map(team=>({value:String(team),label:teamOptionLabel(team),count:rows.filter(m=>memberTeam(m)===String(team)).length})),
+      {value:'unknown',label:'Chưa phân tổ',count:rows.filter(m=>!memberTeam(m)).length}];
+  },[members,pending,filters,scope,asOf,view]);
   function change<K extends keyof Filters>(key:K,value:Filters[K]){setFilters(old=>({...old,[key]:value}));setResets(old=>({...old,page:old.page+1}));}
   function reset(){setFilters({...emptyDashboardFilters});setResets(old=>({page:old.page+1,query:old.query+1}));}
   async function refresh(){setRefreshing(true);try{await onRefresh();}finally{setRefreshing(false);}}
@@ -95,6 +102,14 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
     <div className="group-workbar">
       <SegmentedControl label="Chế độ quản lý" value={view} onChange={selectView} items={views}/>
       <DashboardFilters filters={filters} scope={scope} wardOptions={wardOptions} years={years} period={period} refreshing={refreshing} onChange={change} onReset={reset} onRefresh={()=>void refresh()}/>
+      <div className="group-team-filter">
+        <div className="group-team-filter-heading"><span>Tổ sinh hoạt</span><small>{view==='pending'?'Phiếu chờ duyệt':'Hồ sơ đã duyệt'}</small></div>
+        <div role="group" aria-label="Lọc tổ sinh hoạt">
+          {teamOptions.map(option=><button key={option.value} type="button" aria-pressed={filters.team===option.value} onClick={()=>change('team',option.value)}>
+            <span>{option.label}</span><b>{formatCount(option.count)}</b>
+          </button>)}
+        </div>
+      </div>
     </div>
     <div className="group-view-stage" ref={stage}>
     {view==='pending'&&<div className="dashboard-pending">{waiting.length?pendingPanel(waiting):<EmptyState title="Không có đăng ký chờ duyệt" description="Các đăng ký mới phù hợp với bộ lọc sẽ hiển thị tại đây."/>}</div>}
@@ -108,7 +123,8 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
           <span className="group-detail-track" aria-hidden="true"><i style={{width: `${total ? item.count / total * 100 : 0}%`}} /></span>
         </li>)}</ul> : <EmptyState title="Chưa có dữ liệu" description="Thông tin được tổng hợp từ hồ sơ đã duyệt."/>}
       </section>
-      <DashboardCharts scope={scope} total={total} composition={composition} bars={bars} months={months} pendingMonths={monthlyRegistrations(chartPending)} month={filters.month} period={period} dimension={dimension} onDimension={setDimension}/></div>}
+      <DashboardCharts scope={scope} total={total} composition={composition} bars={bars} monthSeries={monthSeries} month={filters.month} period={period} dimension={dimension} onDimension={setDimension} recordTotal={chartApproved.length}/>
+      <TeamStatistics members={approved} pending={waiting} scope={scope} period={period}/></div>}
     <div hidden={view!=='list'} className="group-records"><DashboardMemberList members={approved} hasMembers={members.length>0} schemas={schemas} scope={scope} effectiveGroup={scope} sheetScope={{group: scope, team: filters.team, onTeamChange: team => change('team', team)}} canEdit={canEdit} asOf={asOf} lastUpdated={lastUpdated} onOpen={onOpen} queryReset={resets.query} pageReset={resets.page}/></div>
     </div>
   </div>;

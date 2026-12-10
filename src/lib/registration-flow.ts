@@ -1,4 +1,4 @@
-import {getTeam,teamsForGroup} from "./areas.ts";
+import {getTeam,teamsForGroup,groupForTeam} from "./areas.ts";
 import type { MemberGroup } from "./types";
 import type { ProfileValues } from "./registration";
 
@@ -38,15 +38,11 @@ export function registrationAge(
 export function registrationGroup(
   birthday: string,
   today: string,
+  area?: unknown,
+  team?: unknown,
 ): MemberGroup | null {
   const age = registrationAge(birthday, today);
-  return age === null
-    ? null
-    : age < 16
-      ? "children"
-      : age <= 40
-        ? "youth"
-        : "congregation";
+  return age === null ? null : groupForTeam(age < 16 ? "children" : age <= 40 ? "youth" : "congregation", area, team);
 }
 export function intakeValues(
   values: ProfileValues,
@@ -66,7 +62,7 @@ export function intakeStepError(
   values: ProfileValues,
   today: string,
 ): string {
-  const group = registrationGroup(String(values.birthday ?? ""), today);
+  const group = registrationGroup(String(values.birthday ?? ""), today, values.address, values.team);
   if (step === 0) {
     if (!String(values.name ?? "").trim()) return "Vui lòng nhập họ và tên.";
     if (!["Nam", "Nữ"].includes(String(values.gender)))

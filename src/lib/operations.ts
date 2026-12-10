@@ -1,5 +1,5 @@
 import type {Member, MemberGroup} from './types';
-import {teamsForGroup} from './areas.ts';
+import {teamsForGroup,groupForTeam} from './areas.ts';
 import {memberAge, memberTeam, memberWard} from './dashboard.ts';
 
 export const operationGroups: MemberGroup[] = ['children','youth','congregation'];
@@ -21,9 +21,9 @@ export function contactIssue(m:Member){
 }
 export function transitionReview(m:Member,today:string){
   const age=memberAge(m,today);if(age===null)return '';
-  const expected:MemberGroup=age<16?'children':age<=40?'youth':'congregation';
+  const expected:MemberGroup=groupForTeam(age<16?'children':age<=40?'youth':'congregation',m.profileData?.address??m.address,memberTeam(m));
   if(expected!==m.group)return `Đang ghi nhận ${age} tuổi · cần rà soát chúng`;
-  const milestone=m.group==='children'?16:m.group==='youth'?41:null;if(!milestone)return '';
+  const milestone=expected==='congregation'?null:m.group==='children'?16:m.group==='youth'?41:null;if(!milestone)return '';
   const birth=String(m.profileData?.birthday??m.birthday);
   const target=Date.UTC(Number(birth.slice(0,4))+milestone,Number(birth.slice(5,7))-1,Number(birth.slice(8,10)));
   const days=Math.round((target-Date.parse(today+'T00:00:00Z'))/86400000);

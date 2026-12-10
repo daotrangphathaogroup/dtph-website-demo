@@ -2,6 +2,8 @@ import { memo, useId, useRef, useState } from "react";
 import { ChartNoAxesCombined, ChartColumn, ChartLine } from "lucide-react";
 import MonthlyAreaChart from "./MonthlyAreaChart";
 import { EmptyState, SegmentedControl } from "../../components/ui/primitives";
+import {teamColor} from "./team-colors";
+import type {MonthlyTeamSeries} from "../../lib/dashboard";
 import type { Distribution } from "../../lib/dashboard";
 const palette = [
   "var(--chart-amber)",
@@ -126,22 +128,30 @@ function Bars({ items }: { items: Distribution[] }) {
     </div>
   );
 }
-export function RegistrationMonthChart({months, pendingMonths, month, period, total, defaultView = 'area'}: {
-  months: number[]; pendingMonths: number[]; month: number | null; period: string; total: number; defaultView?: 'area' | 'bars';
+export function RegistrationMonthChart({series, month, period, total, defaultView = 'area'}: {
+  series: MonthlyTeamSeries[]; month: number | null; period: string; total: number; defaultView?: 'area' | 'bars';
 }) {
-  const maxMonth = Math.max(1, ...months);
+  const [metric,setMetric]=useState<'registrations'|'profiles'>('registrations');
+  const lines=series.map(item=>({key:item.key,label:item.label,months:item[metric],color:teamColor(item.key)}));
+  const values=Array.from({length:12},(_,index)=>lines.reduce((sum,line)=>sum+line.months[index],0));
+  const [barMonth,setBarMonth]=useState<number|null>(null);
+  const title=metric==='registrations'?'Lượt đăng ký theo tháng':'Số hồ sơ theo tháng';
+  const undated=Math.max(0,total-series.reduce((sum,line)=>sum+line.profiles.reduce((n,value)=>n+value,0),0));
+  const maxMonth = Math.max(1, ...lines.flatMap(line=>line.months));
   const [chartView, setChartView] = useState<'area' | 'bars'>(defaultView);
   return (
-        <section className="dashboard-card dashboard-month-chart">
+        <section className="dashboard-card dashboard-month-chart" aria-label="Thống kê theo tháng">
           <header className="dashboard-card-heading">
             <div className="chart-title">
               <div>
-                <h2>Đăng ký theo tháng</h2>
+                <h2>{title}</h2>
                 <p>{period}</p>
               </div>
             </div>
+            <div className="monthly-chart-controls">
+            <SegmentedControl label="Dữ liệu theo tháng" value={metric} onChange={setMetric} items={[{value:'registrations',label:'Lượt đăng ký'},{value:'profiles',label:'Số hồ sơ'}]}/>
             <SegmentedControl
-              label="Kiểu biểu đồ đăng ký"
+              label="Kiểu biểu đồ tháng"
               value={chartView}
               onChange={setChartView}
               items={[
@@ -165,38 +175,29 @@ export function RegistrationMonthChart({months, pendingMonths, month, period, to
                 },
               ]}
             />
+            </div>
           </header>
           {chartView === "area" ? (
-            <MonthlyAreaChart months={months} pendingMonths={pendingMonths} />
+            <MonthlyAreaChart series={lines} title={title} />
           ) : (
-            <div
-              className="monthly-bars"
-              role="img"
-              aria-label={months
-                .map((n, i) => `Tháng ${i + 1}: ${n}`)
-                .join(", ")}
-            >
-              {months.map((n, i) => (
-                <div
-                  className={`monthly-column ${month === i + 1 ? "active" : ""}`}
-                  key={i}
-                >
-                  <span className="monthly-value">{n}</span>
-                  <div className="monthly-track">
-                    <i
-                      style={{ height: n ? `${(n / maxMonth) * 100}%` : "0%" }}
-                    />
-                  </div>
-                  <span>T{i + 1}</span>
-                </div>
-              ))}
+            <div className="monthly-bars-chart" onPointerLeave={()=>setBarMonth(null)}>
+            <div className="monthly-bars" role="group" aria-label={`${title} theo từng tổ`}>
+              {values.map((n,i)=><button type="button" className={`monthly-column ${month===i+1?'active':''}`} key={i} aria-label={`Tháng ${i+1}: ${lines.map(line=>`${line.label} ${line.months[i]}`).join(', ')}`} onPointerEnter={()=>setBarMonth(i)} onPointerDown={()=>setBarMonth(i)} onFocus={()=>setBarMonth(i)} onBlur={()=>setBarMonth(null)}>
+                <span className="monthly-value">{n}</span>
+                <span className="monthly-track">{lines.map(line=><i key={line.key} data-series={line.key} style={{height:line.months[i]?`${line.months[i]/maxMonth*100}%`:'0%',background:line.color,borderColor:line.color}}/>)}</span>
+                <span>T{i+1}</span>
+              </button>)}
+            </div>
+            {barMonth!==null&&<output className="area-chart-tooltip monthly-bars-tooltip" aria-live="polite" style={{left:`clamp(88px, ${(barMonth+.5)/12*100}%, calc(100% - 88px))`}}><span>Tháng {barMonth+1}</span>{lines.map(line=><div key={line.key}><i style={{background:line.color}}/><span>{line.label}</span><strong>{line.months[barMonth].toLocaleString('vi-VN')}</strong></div>)}{lines.length>1&&<div className="monthly-tooltip-total"><i aria-hidden="true"/><span>Tổng</span><strong>{values[barMonth].toLocaleString('vi-VN')}</strong></div>}</output>}
+            <div className="chart-series-key">{lines.map(line=><span key={line.key}><i style={{background:line.color}}/>{line.label}</span>)}</div>
             </div>
           )}
-          {!total && (
+          {!values.some(Boolean) && (
             <p className="dashboard-zero-note">
-              Chưa có hồ sơ đã duyệt phù hợp với bộ lọc.
+              Chưa có dữ liệu theo tháng phù hợp với bộ lọc.
             </p>
           )}
+          {metric==='profiles'&&undated>0&&<p className="dashboard-zero-note">{undated.toLocaleString('vi-VN')} hồ sơ chưa có ngày ghi nhận, chưa tính vào biểu đồ.</p>}
         </section>
   );
 }
@@ -205,19 +206,19 @@ function DashboardCharts({
   total,
   composition,
   bars,
-  months,
-  pendingMonths,
+  monthSeries,
   month,
   period,
   dimension,
   onDimension,
+  recordTotal,
 }: {
+  recordTotal:number;
   scope?: string;
   total: number;
   composition: Distribution[];
   bars: Distribution[];
-  months: number[];
-  pendingMonths: number[];
+  monthSeries:MonthlyTeamSeries[];
   month: number | null;
   period: string;
   dimension: Dimension;
@@ -228,7 +229,7 @@ function DashboardCharts({
       <div
         className={`dashboard-analysis ${!scope ? "overview-analysis" : ""}`}
       >
-        <RegistrationMonthChart months={months} pendingMonths={pendingMonths} month={month} period={period} total={months.reduce((sum, count) => sum + count, 0)} defaultView={scope ? 'bars' : 'area'} />
+        <RegistrationMonthChart series={monthSeries} month={month} period={period} total={recordTotal} defaultView={scope ? 'bars' : 'area'} />
 
         {scope && (
           <section className="dashboard-card dashboard-structure">

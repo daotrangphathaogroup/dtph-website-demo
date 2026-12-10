@@ -4,7 +4,6 @@ import { Filter, RefreshCw, X, Check } from "lucide-react";
 import { Button, IconButton } from "../../components/ui/primitives";
 import { groupLabels } from "../../lib/types";
 import type { MemberGroup } from "../../lib/types";
-import {teamsForGroup,teamOptionLabel} from "../../lib/areas";
 import { ageBands } from "../../lib/dashboard";
 import type { DashboardFilters as Filters } from "../../lib/dashboard";
 type Props = {
@@ -64,12 +63,6 @@ function DashboardFilters({
       label: filters.ward === "unknown" ? "Chưa có phường" : filters.ward,
       clear: () => onChange("ward", "all"),
     });
-  if (filters.team !== "all")
-    chips.push({
-      key: "team",
-      label: filters.team === "unknown" ? "Chưa phân tổ" : `Tổ ${filters.team}`,
-      clear: () => onChange("team", "all"),
-    });
   if (filters.age !== "all")
     chips.push({
       key: "age",
@@ -82,23 +75,24 @@ function DashboardFilters({
       label: `Tháng ${filters.month}`,
       clear: () => onChange("month", null),
     });
-  if (filters.year !== "all")
-    chips.push({
-      key: "year",
-      label: `Năm ${filters.year}`,
-      clear: () => onChange("year", "all"),
-    });
   function close() {
     setOpen(false);
     trigger.current?.focus();
   }
   return (
+    <>
     <section className="dashboard-filter-panel" aria-label="Bộ lọc hồ sơ">
+      <label className="dashboard-year-filter">Năm đăng ký
+        <select aria-label="Lọc năm đăng ký" value={filters.year} onChange={e=>onChange('year',e.target.value)}>
+          <option value="all">Tất cả các năm</option>
+          {years.map(year=><option key={year}>{year}</option>)}
+        </select>
+      </label>
       <div
         className="filter-popover-anchor"
         ref={root}
         onBlur={(e) => {
-          if (!e.currentTarget.contains(e.relatedTarget as Node))
+          if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node))
             setOpen(false);
         }}
       >
@@ -110,7 +104,7 @@ function DashboardFilters({
           onClick={() => setOpen(!open)}
         >
           <Filter size={15} />
-          Bộ lọc
+          Bộ lọc khác
           {chips.length > 0 && (
             <span className="filter-count">{chips.length}</span>
           )}
@@ -160,22 +154,6 @@ function DashboardFilters({
                 </select>
               </label>
               <label>
-                Tổ
-                <select
-                  aria-label="Lọc tổ"
-                  value={filters.team}
-                  onChange={(e) => onChange("team", e.target.value)}
-                >
-                  <option value="all">Tất cả</option>
-                  {teamsForGroup(scope).map((t) => (
-                    <option key={t} value={t}>
-                      {teamOptionLabel(t)}
-                    </option>
-                  ))}
-                  <option value="unknown">Chưa phân tổ</option>
-                </select>
-              </label>
-              <label>
                 Độ tuổi
                 <select
                   aria-label="Lọc độ tuổi"
@@ -212,19 +190,7 @@ function DashboardFilters({
                   ))}
                 </select>
               </label>
-              <label>
-                Năm đăng ký
-                <select
-                  aria-label="Lọc năm đăng ký"
-                  value={filters.year}
-                  onChange={(e) => onChange("year", e.target.value)}
-                >
-                  <option value="all">Tất cả</option>
-                  {years.map((y) => (
-                    <option key={y}>{y}</option>
-                  ))}
-                </select>
-              </label>
+
             </div>
             <footer>
               <Button variant="ghost" onClick={onReset}>
@@ -238,22 +204,6 @@ function DashboardFilters({
           </div>
         )}
       </div>
-      <div className="active-filter-chips" aria-label="Điều kiện đang áp dụng">
-        {chips.length ? (
-          chips.map((chip) => (
-            <button
-              key={chip.key}
-              onClick={chip.clear}
-              aria-label={`Bỏ lọc ${chip.label}`}
-            >
-              {chip.label}
-              <X size={12} />
-            </button>
-          ))
-        ) : (
-          <span>Tất cả hồ sơ</span>
-        )}
-      </div>
       <IconButton
         label="Làm mới số liệu"
         busy={refreshing}
@@ -263,6 +213,19 @@ function DashboardFilters({
         <RefreshCw size={16} />
       </IconButton>
     </section>
+    {chips.length > 0 && <div className="active-filter-chips" aria-label="Điều kiện đang áp dụng">
+      {chips.map((chip) => (
+            <button
+              key={chip.key}
+              onClick={chip.clear}
+              aria-label={`Bỏ lọc ${chip.label}`}
+            >
+              {chip.label}
+              <X size={12} />
+            </button>
+          ))}
+    </div>}
+    </>
   );
 }
 export default memo(DashboardFilters);

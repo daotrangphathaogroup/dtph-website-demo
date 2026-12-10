@@ -52,7 +52,7 @@ test('Workbook profiles: exact public fields, full staff data, image and linked 
    assert.equal(updated.body.member.team,3);
   });
   await t.test('required, old, staff-only, impossible/future dates and invalid options rejected on server',async()=>{
-   for(const values of [validValues({avatar:''}),validValues({phone:''}),validValues({gender:'Khác'}),validValues({birthday:'2001-02-29'}),validValues({birthday:'2999-01-01'}),validValues({address:'Sai phường'}),validValues({hometown:'Sai tỉnh'}),validValues({team:4}),validValues({occupation:'Nghề không có'}),validValues({notes:'Forged'}),validValues({caregiver:ids.children}),validValues({id:'fake'}),validValues({joined:'2000-01-01'}),validValues({birthYear:2000})])assert.equal((await call('/registrations/youth','POST',{values,requestId:randomUUID()})).status,400);
+   for(const values of [validValues({avatar:''}),validValues({phone:''}),validValues({gender:'Khác'}),validValues({birthday:'2001-02-29'}),validValues({birthday:'2999-01-01'}),validValues({address:'Sai phường'}),validValues({hometown:'Sai tỉnh'}),validValues({occupation:'Nghề không có'}),validValues({notes:'Forged'}),validValues({caregiver:ids.children}),validValues({id:'fake'}),validValues({joined:'2000-01-01'}),validValues({birthYear:2000})])assert.equal((await call('/registrations/youth','POST',{values,requestId:randomUUID()})).status,400);
    assert.equal((await call('/registrations/youth','POST',{values:validValues({relativePhone:'0901234567'}),requestId:randomUUID()})).status,400);
    assert.equal((await call('/members/'+ids.youth,'PATCH',{name:'Legacy bypass'},dev)).status,400);
   });

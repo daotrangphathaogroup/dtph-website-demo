@@ -4,6 +4,11 @@ export type Team = 1 | 2 | 3 | 4 | 5;
 const baseTeams = [1,2,3] as const;
 const allTeams = [1,2,3,4,5] as const;
 export function teamsForGroup(group?:MemberGroup|'all'|null){return group==='children'||group==='youth'?baseTeams:allTeams;}
+// Tổ 4/5 (khu vực Vĩnh Cửu) luôn thuộc Đạo tràng, không phụ thuộc tuổi.
+export function groupForTeam(group:MemberGroup,area:unknown,team:unknown):MemberGroup {
+ const mapped=getTeam(String(area??'').trim()), assigned=Number(team);
+ return assigned===4||assigned===5||mapped===4||mapped===5?'congregation':group;
+}
 export function teamOptionLabel(team:number|string){return Number(team)===4?'Tổ 4 · Trị An':Number(team)===5?'Tổ 5 · Thị trấn Vĩnh An':`Tổ ${team}`;}
 export const teamAreas:Record<Team,readonly string[]>={
  1:['Bửu Long','Tân Hạnh','Hóa An','Bửu Hòa','Tân Vạn','Thống Nhất','Hiệp Hòa','Quang Vinh','Trung Dũng'],

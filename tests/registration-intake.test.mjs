@@ -137,8 +137,8 @@ test("Automatic registration derives group on server, persists nickname and resp
       const saved = (await db.query("SELECT profile_data FROM members WHERE name=$1", [values.name])).rows[0];
       assert.equal(saved.profile_data.team, team);
       const youth = {...values, birthday: "2000-01-01"};
-      assert.ok(intakeStepError(1, youth, today));
-      assert.equal((await call("/registrations/auto", {values: youth, requestId: randomUUID()})).status, 400);
+      assert.equal(intakeStepError(1, youth, today), "");
+      assert.equal((await call("/registrations/auto", {values: youth, requestId: randomUUID()})).status, 201);
     }
     const result = await call(
       "/registrations/auto",
@@ -181,7 +181,7 @@ test("Automatic registration derives group on server, persists nickname and resp
     );
     assert.equal(
       (await db.query("SELECT count(*)::int AS n FROM members")).rows[0].n,
-      cases.length + 3,
+      cases.length + 5,
     );
   } finally {
     await db.close();
