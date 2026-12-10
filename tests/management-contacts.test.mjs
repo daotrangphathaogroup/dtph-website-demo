@@ -19,3 +19,17 @@ test('Management contact configuration is returned only to signed-in staff and m
   const malformed=await call('/bootstrap','GET',undefined,dev);assert.equal(malformed.status,200);assert.deepEqual(malformed.body.managementContacts,[]);
  }finally{await db.close();}
 });
+
+test('Runtime directory view exposes only contacts while metadata remains private',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {app,db}=await createBackend({dataDir:'memory://',rateLimits:false});
+ try{
+  await db.query("INSERT INTO app_meta(key,value) VALUES ('management_contacts','[]'),('private_config_test','must stay private')");
+  await db.exec('CREATE ROLE dtph_runtime');
+  await db.exec(await readFile(new URL('../server/migrations/020_management_directory.sql',import.meta.url),'utf8'));
+  await db.exec('SET ROLE dtph_runtime');
+  assert.equal((await db.query('SELECT value FROM management_contacts_config')).rows[0].value,'[]');
+  await assert.rejects(db.query("SELECT value FROM app_meta WHERE key='private_config_test'"),error=>error.code==='42501');
+  await db.exec('RESET ROLE');
+ }finally{await db.exec('RESET ROLE');await db.close();}
+});

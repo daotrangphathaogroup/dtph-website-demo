@@ -42,6 +42,7 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
  await db.exec(await readFile(new URL('./migrations/016_referrer_text.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('./migrations/018_caregiver_text.sql',import.meta.url),'utf8'));
  await db.exec(await readFile(new URL('./migrations/019_team_group.sql',import.meta.url),'utf8'));
+ await db.exec(await readFile(new URL('./migrations/020_management_directory.sql',import.meta.url),'utf8'));
  }
  let secret=configuredSecret;
  if(!secret){const existing=await db.query("SELECT value FROM app_meta WHERE key='staff_session_secret'");secret=existing.rows[0]?.value??token();if(!existing.rows.length)await db.query("INSERT INTO app_meta VALUES ('staff_session_secret',$1)",[secret]);}
@@ -85,7 +86,7 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
   const enrollments=(await tx.query('SELECT e.member_id AS "memberId",e.class_id AS "classId",e.date FROM enrollments e JOIN members m ON m.id=e.member_id WHERE m.registration_status=\'approved\'')).rows.map(e=>({...e,date:e.date instanceof Date?e.date.toISOString().slice(0,10):e.date}));
   const demoData=!production&&(await tx.query("SELECT 1 FROM app_meta WHERE key='local_dashboard_demo_v1'")).rows.length>0;
   let managementContacts=[];
-  try{const value=JSON.parse((await tx.query("SELECT value FROM app_meta WHERE key='management_contacts'")).rows[0]?.value??'[]');if(Array.isArray(value))managementContacts=value.filter(contact=>['name','dharmaName','role','phone'].every(key=>typeof contact?.[key]==='string')&&/^0[35789]\d{8}$/.test(contact.phone)).map(({name,dharmaName,role,phone})=>({name,dharmaName,role,phone}));}catch{}
+  try{const value=JSON.parse((await tx.query("SELECT value FROM management_contacts_config")).rows[0]?.value??'[]');if(Array.isArray(value))managementContacts=value.filter(contact=>['name','dharmaName','role','phone'].every(key=>typeof contact?.[key]==='string')&&/^0[35789]\d{8}$/.test(contact.phone)).map(({name,dharmaName,role,phone})=>({name,dharmaName,role,phone}));}catch{}
   return {demoData,schemas,pendingRegistrations,managementContacts,session:{id:s.id,username:s.username,displayName:s.displayName,role:s.role},managedClassIds:classes.map(c=>c.id),classes,store:{members,enrollments,requirements}};
  })));
  const dummyHash=await passwordHash(token());
