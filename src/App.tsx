@@ -1,4 +1,5 @@
 "use client";
+import AnalysisAssistant from './features/dashboard/AnalysisAssistant';
 import { useEffect, useMemo, useRef, useState } from "react";
 import dynamic from "next/dynamic";
 import WorkspaceShell from "./components/layout/WorkspaceShell";
@@ -248,6 +249,7 @@ export default function App({
             ? "Tạo tài khoản và quản lý quyền truy cập của nhân sự."
             : undefined;
   return (
+    <AnalysisAssistant key={staff?.id??'public'} enabled={!!staff&&process.env.NODE_ENV==='development'} version={updatedAt} onShowDashboard={()=>navigate('dashboard')}>
     <WorkspaceShell
       page={page}
       group={group}
@@ -371,5 +373,6 @@ export default function App({
         />
       )}
     </WorkspaceShell>
+    </AnalysisAssistant>
   );
 }

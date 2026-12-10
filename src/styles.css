@@ -22,6 +22,7 @@
 @import "./styles/profile-card.css";
 
 @import './styles/finishing.css';
+@import './styles/analysis.css';
 
 /* Detailed team statistics */
 .team-stats-panel{border:1px solid var(--border,#e5e9ef);border-radius:18px;background:var(--surface,#fff);overflow:hidden;color:var(--text,#253346)}

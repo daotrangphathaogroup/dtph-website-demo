@@ -7,6 +7,7 @@ import type { MemberGroup } from "../../lib/types";
 import { ageBands } from "../../lib/dashboard";
 import type { DashboardFilters as Filters } from "../../lib/dashboard";
 type Props = {
+  analysisAction?: import("react").ReactNode;
   filters: Filters;
   scope?: MemberGroup;
   wardOptions: string[];
@@ -19,6 +20,7 @@ type Props = {
 };
 function DashboardFilters({
   filters,
+  analysisAction,
   scope,
   wardOptions,
   years,
@@ -212,6 +214,7 @@ function DashboardFilters({
       >
         <RefreshCw size={16} />
       </IconButton>
+      {analysisAction}
     </section>
     {chips.length > 0 && <div className="active-filter-chips" aria-label="Điều kiện đang áp dụng">
       {chips.map((chip) => (

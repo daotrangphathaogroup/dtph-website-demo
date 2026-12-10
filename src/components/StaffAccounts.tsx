@@ -3,6 +3,7 @@ import {useEffect, useId, useState} from 'react';
 import {KeyRound, Plus, Shield, Trash2, UserRound} from 'lucide-react';
 import {api} from '../lib/api';
 import Dialog from './ui/Dialog';
+import AiSettings from './AiSettings';
 import {
   Badge,
   Button,
@@ -62,6 +63,7 @@ export default function StaffAccounts() {
   }
   return (
     <div className="accounts-layout">
+      {process.env.NODE_ENV==='development'&&<AiSettings/>}
       {error && !reset && !remove && <Feedback>{error}</Feedback>}
       {notice && (
         <Feedback tone="success" onDismiss={() => setNotice('')}>

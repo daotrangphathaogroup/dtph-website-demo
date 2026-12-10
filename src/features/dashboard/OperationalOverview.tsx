@@ -12,6 +12,9 @@ import {emptyOperationFilters, filterOperations, matchesWork, operationGroups, o
 import {useChartMotion} from '../../hooks/useChartMotion';
 import type {AgeBand} from '../../lib/dashboard';
 import type {OperationFilters, WorkKind} from '../../lib/operations';
+import AnalysisPanel,{AnalysisFilter} from './AnalysisPanel';
+import {matchesAnalysis} from '../../lib/analysis';
+import type {AnalysisAction} from '../../lib/analysis';
 import DashboardMemberList from './DashboardMemberList';
 import TeamStatistics from './TeamStatistics';
 import {Donut, RegistrationMonthChart} from './DashboardCharts';
@@ -32,6 +35,8 @@ type Props = {
 };
 
 export default function OperationalOverview({members, pending, schemas, canEdit, onOpen, lastUpdated, pendingPanel, onRefresh}: Props) {
+  const [analysis,setAnalysis]=useState<AnalysisAction>('all');
+  const [analysisReset,setAnalysisReset]=useState(0);
   const [age, setAge] = useState<AgeBand | 'all'>('all');
   const [year, setYear] = useState("all");
   const [month, setMonth] = useState<number | null>(null);
@@ -52,8 +57,8 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
   const report = useMemo(() => operationsReport(approved, directory, today), [approved, directory, today]);
   const records = useMemo(() => report.rows.filter(member => {
     const flags = report.flags.get(member.id);
-    return flags && matchesWork(flags, work);
-  }), [report, work]);
+    return flags && matchesWork(flags, work) && matchesAnalysis(member,analysis);
+  }), [report, work,analysis]);
   const wardOptions = useMemo(() => [...new Set([...directory, ...pending].map(memberWard).filter(Boolean))]
     .sort((a, b) => a.localeCompare(b, 'vi')), [directory, pending]);
   const waiting = useMemo(() => filterDashboard(filterOperations(pending.filter(member => member.registrationStatus === 'pending'), filters), periodFilters)
@@ -104,9 +109,12 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
               <i aria-hidden="true" />{groupLabels[group]}
             </button>)}
           </div>
+          <div className="analysis-toolbar">
+          {process.env.NODE_ENV==='development'&&<AnalysisPanel filters={{...periodFilters,...filters}} version={lastUpdated} scopeLabel={filters.group==='all'?'Cả ba chúng':groupLabels[filters.group]} onAction={action=>{setWork('all');setAnalysisReset(n=>n+1);setAnalysis(action==='pending'?'all':action);requestAnimationFrame(()=>document.querySelector(action==='pending'?'.pending-panel':'.ops-records')?.scrollIntoView({behavior:'smooth',block:'start'}));}}/>}
           <Button variant="ghost" aria-label="Xóa bộ lọc" title="Xóa bộ lọc" disabled={!filtered} onClick={() => {setFilters(emptyOperationFilters); setAge('all'); setWork('all'); setYear('all'); setMonth(null);}}>
             <FilterX size={15} /><span>Xóa bộ lọc</span>
           </Button>
+          </div>
         </div>
         <div className="ops-filter-details">
           <fieldset className="ops-team-filter">
@@ -199,6 +207,7 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
             </button>
           ))}
         </div>
+        <AnalysisFilter value={analysis} onClear={()=>setAnalysis('all')}/>
         <DashboardMemberList
           members={records}
           hasMembers={directory.length > 0}
@@ -209,8 +218,8 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
           asOf={today}
           lastUpdated={lastUpdated}
           onOpen={onOpen}
-          queryReset={0}
-          pageReset={0}
+          queryReset={analysisReset}
+          pageReset={analysisReset}
         />
       </section>
     </div>

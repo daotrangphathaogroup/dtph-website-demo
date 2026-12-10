@@ -9,6 +9,9 @@ import {wards,currentWard,teamsForGroup,teamOptionLabel} from '../lib/areas';
 import {distribution,emptyDashboardFilters,filterDashboard,memberTeam,memberWard,monthlyTeamSeries,registrationDate,todayInVietnam} from '../lib/dashboard';
 import type {DashboardFilters as Filters} from '../lib/dashboard';
 import {useGroupViewTransition} from '../hooks/useGroupViewTransition';
+import AnalysisPanel,{AnalysisFilter} from '../features/dashboard/AnalysisPanel';
+import {matchesAnalysis} from '../lib/analysis';
+import type {AnalysisAction} from '../lib/analysis';
 import OperationalOverview from '../features/dashboard/OperationalOverview';
 import DashboardFilters from '../features/dashboard/DashboardFilters';
 import DashboardCharts from '../features/dashboard/DashboardCharts';
@@ -28,6 +31,7 @@ export default function ManagementDashboard(props:Props){
   </>;
 }
 function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPanel,lastUpdated,onRefresh}:Props & {scope:MemberGroup}){
+  const [analysis,setAnalysis]=useState<AnalysisAction>('all');
   const [filters,setFilters]=useState<Filters>({...emptyDashboardFilters}),[dimension,setDimension]=useState<Dimension>('ward'),[refreshing,setRefreshing]=useState(false),[resets,setResets]=useState({page:0,query:0});
   const {view, selectView, stage} = useGroupViewTransition();
   const asOf=todayInVietnam();
@@ -101,7 +105,8 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
     </section>
     <div className="group-workbar">
       <SegmentedControl label="Chế độ quản lý" value={view} onChange={selectView} items={views}/>
-      <DashboardFilters filters={filters} scope={scope} wardOptions={wardOptions} years={years} period={period} refreshing={refreshing} onChange={change} onReset={reset} onRefresh={()=>void refresh()}/>
+
+      <DashboardFilters analysisAction={process.env.NODE_ENV==='development'&&<AnalysisPanel filters={{...filters,group:scope}} version={lastUpdated} scopeLabel={{children:'Chúng thiếu nhi',youth:'Chúng thanh niên',congregation:'Đạo tràng'}[scope]} onAction={action=>{setAnalysis(action==='pending'?'all':action);setResets(old=>({page:old.page+1,query:old.query+1}));selectView(action==='pending'?'pending':'list');}}/>} filters={filters} scope={scope} wardOptions={wardOptions} years={years} period={period} refreshing={refreshing} onChange={change} onReset={reset} onRefresh={()=>void refresh()}/>
       <div className="group-team-filter">
         <div className="group-team-filter-heading"><span>Tổ sinh hoạt</span><small>{view==='pending'?'Phiếu chờ duyệt':'Hồ sơ đã duyệt'}</small></div>
         <div role="group" aria-label="Lọc tổ sinh hoạt">
@@ -125,7 +130,7 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
       </section>
       <DashboardCharts scope={scope} total={total} composition={composition} bars={bars} monthSeries={monthSeries} month={filters.month} period={period} dimension={dimension} onDimension={setDimension} recordTotal={chartApproved.length}/>
       <TeamStatistics members={approved} pending={waiting} scope={scope} period={period}/></div>}
-    <div hidden={view!=='list'} className="group-records"><DashboardMemberList members={approved} hasMembers={members.length>0} schemas={schemas} scope={scope} effectiveGroup={scope} sheetScope={{group: scope, team: filters.team, onTeamChange: team => change('team', team)}} canEdit={canEdit} asOf={asOf} lastUpdated={lastUpdated} onOpen={onOpen} queryReset={resets.query} pageReset={resets.page}/></div>
+    <div hidden={view!=='list'} className="group-records"><AnalysisFilter value={analysis} onClear={()=>setAnalysis('all')}/><DashboardMemberList members={approved.filter(m=>matchesAnalysis(m,analysis))} hasMembers={members.length>0} schemas={schemas} scope={scope} effectiveGroup={scope} sheetScope={{group: scope, team: filters.team, onTeamChange: team => change('team', team)}} canEdit={canEdit} asOf={asOf} lastUpdated={lastUpdated} onOpen={onOpen} queryReset={resets.query} pageReset={resets.page}/></div>
     </div>
   </div>;
 }
