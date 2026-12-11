@@ -3,7 +3,7 @@ import {handleRequest} from '../../../../server/next-handler.mjs';
 import {serviceFailure} from '../../../../server/service-failure.mjs';
 export const runtime='nodejs';
 export const dynamic='force-dynamic';
-export const maxDuration=30;
+export const maxDuration=60;
 async function handler(request:Request){
  try{const {app}=await getBackend();return await handleRequest(app,request,{vercel:process.env.VERCEL==='1'});}
  catch(error){

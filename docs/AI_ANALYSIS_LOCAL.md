@@ -1,4 +1,4 @@
-# Trợ lý AI — bản thử local
+# Trợ lý AI
 
 Nút **Hỏi AI** cố định ở góc phải dưới, dành cho nhân sự đã đăng nhập. Có thể mở cùng khung chat bằng nút **Phân tích AI** trong dashboard.
 
@@ -23,6 +23,6 @@ Tối đa 600 ký tự/câu hỏi, 8 tin ngữ cảnh, 5 lượt hỏi/phút/tà
 
 Google dùng `store:false`. OpenRouter yêu cầu `require_parameters:true` và `data_collection:'deny'`. Đây không phải cam kết không lưu dữ liệu; điều khoản dịch vụ/nhà cung cấp vẫn áp dụng. Không phân tích độ tinh tấn, đức tin hay chuyên cần; hiện không có dữ liệu điểm danh. Số hồ sơ theo ngày ghi nhận không phải lịch sử số lượng thành viên.
 
-Tính năng và cài đặt bị chặn ở production; đợt này chỉ triển khai local, không thay đổi dữ liệu hồ sơ.
+AI được bật ở cả local và production cho nhân sự đã đăng nhập. Cài đặt chỉ dành cho Dev. Production lưu cấu hình mã hóa trong bảng ai_settings riêng trên Supabase; anon/authenticated không có quyền, dtph_runtime chỉ có SELECT/INSERT/UPDATE. Không dùng ổ đĩa tạm của Vercel và không truy cập app_meta. Cấu hình local không tự chuyển lên online; Dev nhập khóa cho môi trường online sau khi triển khai.
 
 Tài liệu: [Gemini Interactions](https://aistudio.google.com/docs/get-started), [OpenRouter Structured Outputs](https://openrouter.ai/docs/guides/features/structured-outputs).

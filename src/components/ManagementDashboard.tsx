@@ -106,7 +106,7 @@ function GroupDashboard({members,pending,schemas,scope,canEdit,onOpen,pendingPan
     <div className="group-workbar">
       <SegmentedControl label="Chế độ quản lý" value={view} onChange={selectView} items={views}/>
 
-      <DashboardFilters analysisAction={process.env.NODE_ENV==='development'&&<AnalysisPanel filters={{...filters,group:scope}} version={lastUpdated} scopeLabel={{children:'Chúng thiếu nhi',youth:'Chúng thanh niên',congregation:'Đạo tràng'}[scope]} onAction={action=>{setAnalysis(action==='pending'?'all':action);setResets(old=>({page:old.page+1,query:old.query+1}));selectView(action==='pending'?'pending':'list');}}/>} filters={filters} scope={scope} wardOptions={wardOptions} years={years} period={period} refreshing={refreshing} onChange={change} onReset={reset} onRefresh={()=>void refresh()}/>
+      <DashboardFilters analysisAction={<AnalysisPanel filters={{...filters,group:scope}} version={lastUpdated} scopeLabel={{children:'Chúng thiếu nhi',youth:'Chúng thanh niên',congregation:'Đạo tràng'}[scope]} onAction={action=>{setAnalysis(action==='pending'?'all':action);setResets(old=>({page:old.page+1,query:old.query+1}));selectView(action==='pending'?'pending':'list');}}/>} filters={filters} scope={scope} wardOptions={wardOptions} years={years} period={period} refreshing={refreshing} onChange={change} onReset={reset} onRefresh={()=>void refresh()}/>
       <div className="group-team-filter">
         <div className="group-team-filter-heading"><span>Tổ sinh hoạt</span><small>{view==='pending'?'Phiếu chờ duyệt':'Hồ sơ đã duyệt'}</small></div>
         <div role="group" aria-label="Lọc tổ sinh hoạt">

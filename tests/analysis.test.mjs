@@ -35,7 +35,7 @@ test('Analysis API requires staff authentication and validates filters before pr
   const empty=await call('/analysis','POST',{filters,focus:'overview'},cookie);assert.equal(empty.status,200);assert.equal(empty.body.evidence.facts[0].count,0);
  }finally{await db.close();}
 });
-test('Analysis is rate limited per staff and remains disabled in production',async()=>{
+test('Analysis is rate limited per staff and still requires staff authentication in production',async()=>{
  const local=await createBackend({dataDir:'memory://'});
  try{
   const call=staffClient(local.app,local.db),cookie=(await call('/admin/login','POST',{username:'dev',password:'1@345678'})).cookie;
@@ -43,6 +43,7 @@ test('Analysis is rate limited per staff and remains disabled in production',asy
   assert.equal((await call('/analysis','POST',{filters,focus:'overview'},cookie)).status,429);
   const {app}=await createBackend({database:local.db,production:true,initialize:false,secret:'fixture-secret-not-for-production',origin:'http://127.0.0.1:5173',storage:{}});
   const prodCall=staffClient(app,local.db);
-  assert.equal((await prodCall('/analysis','POST',{filters,focus:'overview'},cookie)).status,404);
+  assert.equal((await prodCall('/analysis','POST',{filters,focus:'overview'})).status,401);
+  assert.equal((await prodCall('/analysis','POST',{filters,focus:'overview'},cookie)).status,200);
  }finally{await local.db.close();}
 });

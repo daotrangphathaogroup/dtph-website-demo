@@ -110,7 +110,7 @@ export default function OperationalOverview({members, pending, schemas, canEdit,
             </button>)}
           </div>
           <div className="analysis-toolbar">
-          {process.env.NODE_ENV==='development'&&<AnalysisPanel filters={{...periodFilters,...filters}} version={lastUpdated} scopeLabel={filters.group==='all'?'Cả ba chúng':groupLabels[filters.group]} onAction={action=>{setWork('all');setAnalysisReset(n=>n+1);setAnalysis(action==='pending'?'all':action);requestAnimationFrame(()=>document.querySelector(action==='pending'?'.pending-panel':'.ops-records')?.scrollIntoView({behavior:'smooth',block:'start'}));}}/>}
+          {<AnalysisPanel filters={{...periodFilters,...filters}} version={lastUpdated} scopeLabel={filters.group==='all'?'Cả ba chúng':groupLabels[filters.group]} onAction={action=>{setWork('all');setAnalysisReset(n=>n+1);setAnalysis(action==='pending'?'all':action);requestAnimationFrame(()=>document.querySelector(action==='pending'?'.pending-panel':'.ops-records')?.scrollIntoView({behavior:'smooth',block:'start'}));}}/>}
           <Button variant="ghost" aria-label="Xóa bộ lọc" title="Xóa bộ lọc" disabled={!filtered} onClick={() => {setFilters(emptyOperationFilters); setAge('all'); setWork('all'); setYear('all'); setMonth(null);}}>
             <FilterX size={15} /><span>Xóa bộ lọc</span>
           </Button>

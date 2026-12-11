@@ -63,7 +63,7 @@ export default function StaffAccounts() {
   }
   return (
     <div className="accounts-layout">
-      {process.env.NODE_ENV==='development'&&<AiSettings/>}
+      {<AiSettings/>}
       {error && !reset && !remove && <Feedback>{error}</Feedback>}
       {notice && (
         <Feedback tone="success" onDismiss={() => setNotice('')}>

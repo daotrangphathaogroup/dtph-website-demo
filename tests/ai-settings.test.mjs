@@ -52,3 +52,18 @@ test('Only Dev can manage AI; saved model/key are used by connection test withou
   assert.equal((await call('/admin/ai','PUT',{model:DEFAULT_AI_MODEL},dev)).status,403);
  }finally{mocked.mock.restore();await db.close();}
 });
+
+test('Production settings persist encrypted across instances with only dedicated table privileges',async()=>{
+ const {readFile}=await import('node:fs/promises');
+ const {db}=await createBackend({dataDir:'memory://',rateLimits:false});
+ try{
+  await db.exec('CREATE ROLE dtph_runtime');
+  await db.exec(await readFile(new URL('../server/migrations/021_ai_settings.sql',import.meta.url),'utf8'));
+  await db.exec('SET ROLE dtph_runtime');
+  const one=createAiSettings({secret:'production-fixture',database:db,env:{}}),two=createAiSettings({secret:'production-fixture',database:db,env:{}});
+  await one.save({model:'gemini-4-hydrogen',apiKey:key});assert.equal((await two.read()).apiKey,key);
+  assert.ok(!JSON.stringify((await db.query('SELECT value FROM ai_settings')).rows).includes(key));
+  await assert.rejects(db.query('SELECT * FROM app_meta'),e=>e.code==='42501');
+  await assert.rejects(db.query('DELETE FROM ai_settings'),e=>e.code==='42501');
+ }finally{await db.exec('RESET ROLE');await db.close();}
+});

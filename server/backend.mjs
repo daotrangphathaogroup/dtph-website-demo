@@ -50,7 +50,7 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
  }
  let secret=configuredSecret;
  if(!secret){const existing=await db.query("SELECT value FROM app_meta WHERE key='staff_session_secret'");secret=existing.rows[0]?.value??token();if(!existing.rows.length)await db.query("INSERT INTO app_meta VALUES ('staff_session_secret',$1)",[secret]);}
- const aiSettings=createAiSettings({secret,file:!production&&dataDir!=='memory://'?path.join(path.dirname(path.resolve(dataDir)),'ai-settings.json'):undefined});
+ const aiSettings=createAiSettings({secret,database:production?db:undefined,file:!production&&dataDir!=='memory://'?path.join(path.dirname(path.resolve(dataDir)),'ai-settings.json'):undefined});
  const seed=seedData;
  if(seedData&&!Array.isArray(seedData.members))throw new Error('Demo data must be supplied explicitly by tests.');
  if(seedData&&!(await db.query('SELECT id FROM members LIMIT 1')).rows.length){
@@ -81,7 +81,7 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
  const requireAdmin=s=>{if(!['admin','dev'].includes(s.role))fail(403,'Chỉ quản lý tổng có quyền thực hiện.');};
  async function managed(s,classId,executor=db){return ['admin','dev'].includes(s.role)||(await executor.query('SELECT 1 FROM staff_class_managers WHERE staff_id=$1 AND class_id=$2',[s.id,classId])).rows.length>0;}
  function checkPassword(value){if(typeof value!=='string'||value.length<8||value.length>128)fail(400,'Mật khẩu quản trị cần từ 8 đến 128 ký tự.');if(production&&value===DEV_ACCOUNT.password)fail(400,'Vui lòng sử dụng mật khẩu riêng, không dùng mật khẩu khởi tạo.');}
- async function aiDeveloper(req){const actor=await session(req);requireDev(actor);if(production)fail(404,'Cài đặt AI đang thử nghiệm trên local.');return actor;}
+ async function aiDeveloper(req){const actor=await session(req);requireDev(actor);return actor;}
  route('get','/api/admin/ai',async(req,res)=>{await aiDeveloper(req);res.json(await aiSettings.status());});
  route('put','/api/admin/ai',async(req,res)=>{const actor=await aiDeveloper(req);if(Number((await db.query('SELECT expires_at FROM staff_sessions WHERE token_hash=$1',[actor.token_hash])).rows[0]?.expires_at)-now()<8*3600000-600000)fail(403,'Vui lòng đăng nhập lại để lưu cài đặt AI.');if(rateLimits)await limit('ai-settings:'+actor.id,10,60000);res.json(await aiSettings.save(req.body));});
  route('post','/api/admin/ai/test',async(req,res)=>{
@@ -93,7 +93,6 @@ export async function createBackend({dataDir='./.local/postgres',uploadDir='./.l
  });
  route('post','/api/analysis',async(req,res)=>{
   const actor=await session(req);
-  if(production)fail(404,'Tính năng đang thử nghiệm trên local.');
   let filters;try{filters=validateAnalysisFilters(req.body?.filters);}catch{fail(400,'Bộ lọc không hợp lệ.');}
   const focus=req.body?.focus;
   if(!Object.hasOwn(analysisFocus,focus))fail(400,'Nội dung phân tích không hợp lệ.');

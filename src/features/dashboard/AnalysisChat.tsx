@@ -30,7 +30,7 @@ export default function AnalysisChat({filters,version,scopeLabel,onAction,open,o
  function close(){if(loading)stop();else request.current?.abort();onClose();}
  function action(value:AnalysisAction){onAction(value);close();}
  if(!open)return null;
- return <Dialog title="Trợ lý dữ liệu AI" description="Google / OpenRouter · Bản thử local" className="analysis-drawer ai-chat-drawer" onClose={close}>
+ return <Dialog title="Trợ lý dữ liệu AI" description="Google / OpenRouter" className="analysis-drawer ai-chat-drawer" onClose={close}>
   <div className="ai-chat-top"><div className="analysis-scope"><small>Đang phân tích</small><strong>{scopeLabel}</strong><span>{filters.team==='all'?'Tất cả tổ':filters.team==='unknown'?'Chưa phân tổ':`Tổ ${filters.team}`} · {filters.year==='all'?'Tất cả năm':`Năm ${filters.year}`}{filters.month?` · Tháng ${filters.month}`:''}</span>{filters.age!=='all'&&<small>{ageBands.find(b=>b.key===filters.age)?.label}</small>}{filters.ward!=='all'&&<small>{filters.ward==='unknown'?'Chưa có khu vực':filters.ward}</small>}</div>
   <Button variant="ghost" disabled={!messages.length||loading} onClick={()=>{setMessages([]);setError('');setLastQuestion('');}}><Trash2 size={13}/>Cuộc trò chuyện mới</Button></div>
   <div className="ai-chat-log" role="log" aria-label="Cuộc trò chuyện AI" aria-live="polite" aria-relevant="additions">

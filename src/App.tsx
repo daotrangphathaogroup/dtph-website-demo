@@ -249,7 +249,7 @@ export default function App({
             ? "Tạo tài khoản và quản lý quyền truy cập của nhân sự."
             : undefined;
   return (
-    <AnalysisAssistant key={staff?.id??'public'} enabled={!!staff&&process.env.NODE_ENV==='development'} version={updatedAt} onShowDashboard={()=>navigate('dashboard')}>
+    <AnalysisAssistant key={staff?.id??'public'} enabled={!!staff} version={updatedAt} onShowDashboard={()=>navigate('dashboard')}>
     <WorkspaceShell
       page={page}
       group={group}
